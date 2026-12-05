@@ -36,7 +36,7 @@ export function MonthCal({ hist }: { hist: Sess[] }) {
   return <div className="card" style={{ borderRadius: 24, margin: "12px 0" }}>
     <div className="row"><button className="gbtn" onClick={() => setOff(off - 1)} aria-label="Mes anterior"><ChevronLeft size={20} /></button><b className="sp" style={{ textAlign: "center" }}>{cap(base.toLocaleDateString("es-MX", { month: "long", year: "numeric" }))}</b><button className="gbtn" onClick={() => setOff(off + 1)} disabled={off >= 0} aria-label="Mes siguiente"><ChevronRight size={20} /></button></div>
     <div className="mcal">{["L", "M", "M", "J", "V", "S", "D"].map((d, i) => <small key={i}>{d}</small>)}{Array.from({ length: first }, (_, i) => <span key={"e" + i} />)}{Array.from({ length: n }, (_, i) => { const d = i + 1; const t = off === 0 && d === today.getDate(); return <span key={d} className={(days.has(d) ? "on " : "") + (t ? "today" : "")}>{d}</span>; })}</div>
-    <p className="muted" style={{ fontSize: 12 }}>{days.size} días entrenados este mes.</p>
+    <p className="muted" style={{ fontSize: 12 }}>{`${days.size} días entrenados este mes.`}</p>
   </div>;
 }
 

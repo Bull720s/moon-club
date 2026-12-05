@@ -152,7 +152,8 @@ export function resetDemo() { localStorage.removeItem(KEY); state = seed(); subs
 const subStore = (l: () => void) => { subs.add(l); return () => { subs.delete(l); }; };
 export function useStore() { return useSyncExternalStore(subStore, getState); }
 export const uid = () => Math.random().toString(36).slice(2, 9);
-export const money = (n: number) => "$" + n.toLocaleString("es-MX", { minimumFractionDigits: 2 }) + " MXN";
+// maximumFractionDigits: sin él, 1641.6667 se mostraba como "1,641.667".
+export const money = (n: number) => "$" + n.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MXN";
 
 export const me = (s: State) => s.users.find(u => u.id === s.session) || null;
 export function register(name: string, email: string, pw: string, role: "client" | "coach"): string | null {
