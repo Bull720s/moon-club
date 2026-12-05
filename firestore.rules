@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isStaff() {
+      return isSignedIn() && (
+        (request.auth.token.keys().hasAny(['role']) && request.auth.token.role in ['coach', 'admin']) ||
+        (exists(/databases/$(database)/documents/moon_members/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/moon_members/$(request.auth.uid)).data.role in ['coach', 'admin'])
+      );
+    }
+
+    // Socios y equipo Moon
+    match /moon_members/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isStaff());
+      allow create: if isSignedIn() && (
+        isStaff() || (
+          request.auth.uid == uid &&
+          request.resource.data.uid == uid &&
+          request.resource.data.role == 'client' &&
+          request.resource.data.visitsCount == 0 &&
+          request.resource.data.points == 0
+        )
+      );
+      allow update: if isSignedIn() && (
+        isStaff() || (
+          request.auth.uid == uid &&
+          request.resource.data.uid == resource.data.uid &&
+          request.resource.data.role == resource.data.role &&
+          request.resource.data.visitsCount >= resource.data.visitsCount &&
+          request.resource.data.visitsCount <= resource.data.visitsCount + 1 &&
+          request.resource.data.points == request.resource.data.visitsCount * 10
+        )
+      );
+      allow delete: if isStaff();
+    }
+
+    // Registro de visitas / check-ins (1 documento por socio y día: {uid}_{YYYY-MM-DD})
+    match /moon_visits/{visitId} {
+      allow read: if isSignedIn() && (
+        isStaff() ||
+        resource.data.uid == request.auth.uid
+      );
+      allow create: if isSignedIn() && (
+        isStaff() || (
+          request.resource.data.uid == request.auth.uid &&
+          request.resource.data.pointsAwarded == 10 &&
+          visitId == request.auth.uid + '_' + request.resource.data.dateKey
+        )
+      );
+      allow update, delete: if isStaff();
+    }
+
+    // Rutinas de Moon
+    match /moon_routines/{routineId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    // Sesiones de entrenamiento registradas por cada socio
+    match /moon_sessions/{sessionId} {
+      allow read: if isSignedIn() && (
+        isStaff() ||
+        resource.data.uid == request.auth.uid
+      );
+      allow create: if isSignedIn() && (
+        isStaff() ||
+        request.resource.data.uid == request.auth.uid
+      );
+      allow update, delete: if isSignedIn() && (
+        isStaff() ||
+        resource.data.uid == request.auth.uid
+      );
+    }
+
+    // Borrador de sesión en curso (1 por socio)
+    match /moon_drafts/{uid} {
+      allow read, write: if isSignedIn() && (request.auth.uid == uid || isStaff());
+    }
+
+    // Plan alimenticio (por socio o plan base 'default')
+    match /moon_nutrition_plans/{planId} {
+      allow read: if isSignedIn() && (
+        isStaff() ||
+        planId == request.auth.uid ||
+        planId == 'default'
+      );
+      allow write: if isStaff();
+    }
+
+    // Registro diario de alimentación del socio ({uid}_{YYYY-MM-DD})
+    match /moon_food_logs/{logId} {
+      allow read: if isSignedIn() && (
+        isStaff() ||
+        resource.data.uid == request.auth.uid
+      );
+      allow create, update: if isSignedIn() && (
+        isStaff() ||
+        request.resource.data.uid == request.auth.uid
+      );
+      allow delete: if isSignedIn() && (
+        isStaff() ||
+        resource.data.uid == request.auth.uid
+      );
+    }
+
+    // Catálogo de premios Moon
+    match /moon_rewards/{rewardId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    // Solicitudes de canje de premios en recepción
+    match /moon_reward_redemptions/{redemptionId} {
+      allow read: if isSignedIn() && (
+        isStaff() ||
+        resource.data.uid == request.auth.uid
+      );
+      allow create: if isSignedIn() && (
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.status == 'pendiente'
+      );
+      allow update, delete: if isStaff();
+    }
+
+    // Configuración operativa del club (p. ej. código de recepción para check-in)
+    match /moon_config/{configId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+  }
+}

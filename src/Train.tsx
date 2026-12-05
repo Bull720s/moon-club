@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { Home, Users, Plus as PlusI, Search as SearchI, CalendarDays, PieChart, Timer, StickyNote, Download, Upload, MessageCircle, User, ChevronLeft, ChevronRight, Play, Check, Minus, Plus, Share2, Flame, Film, BookOpen, Ruler, Bell, Dumbbell, Utensils, History, PlayCircle, Moon } from "lucide-react";
-import { useStore, set, useEx, MUSCLES, BODY, EQUIP, uid, me, lastRow, logout, type Ex, type RxEx, type SetRow, type Sess, IMG, type Recipe, type Prefs, type FoodDay } from "./store";
+import { useStore, useAuthReady, set, useEx, MUSCLES, BODY, EQUIP, uid, me, lastRow, logoutAsync, syncWorkoutDraft, syncWorkoutSession, syncFoodLog, type Ex, type RxEx, type SetRow, type Sess, IMG, type Recipe, type Prefs, type FoodDay } from "./store";
 import { Community, Chat } from "./Social";
 import ExLibrary from "./Library";
 import Resumen, { NutriSummary } from "./Resumen";
@@ -32,6 +32,7 @@ function BigStep({ label, value, onChange, step, unit, ph }: { label: string; va
 
 export default function Train() {
   const s = useStore();
+  const authReady = useAuthReady();
   const exs = useEx();
   const user = me(s);
   const t = useT(); const pref = usePrefs();
@@ -56,6 +57,7 @@ export default function Train() {
   const client = user ? s.clients.find(c => c.id === user.clientId) : undefined;
   const routine = s.routines.find(r => r.id === client?.routineId) || s.routines[0];
   const celebration = useAchCelebration(s, user?.id ?? "", exs, routine.days.length);
+  if (!authReady) return <div className="shell"><div className="muted">Cargando...</div></div>;
   if (!user || user.role !== "client") return <Navigate to="/" replace />;
 
   const setPref = (p: Partial<Prefs>) => set(st => ({ prefs: { ...st.prefs, [user.id]: { ...pref, ...p } } }));
@@ -64,7 +66,7 @@ export default function Train() {
   const diet = (client && s.diets[client.id]) || s.nutrition;
   const fk = dayKey(new Date());
   const fd: FoodDay = (s.foodLog[user.id] || {})[fk] || { eaten: [], extras: [] };
-  const setFd = (n: FoodDay) => set(st => ({ foodLog: { ...st.foodLog, [user.id]: { ...(st.foodLog[user.id] || {}), [fk]: n } } }));
+  const setFd = (n: FoodDay) => { set(st => ({ foodLog: { ...st.foodLog, [user.id]: { ...(st.foodLog[user.id] || {}), [fk]: n } } })); syncFoodLog(user.id, fk, n); };
   const tot = { kcal: 0, p: 0, c: 0, f: 0 };
   diet.meals.forEach(m => (m.recipes || []).forEach(r => { if (fd.eaten.includes(m.name + "|" + r.name)) { tot.kcal += r.kcal; tot.p += r.p; tot.c += r.c; tot.f += r.f; } }));
   fd.extras.forEach(e => { tot.kcal += e.kcal; tot.p += e.p; tot.c += e.c; tot.f += e.f; });
@@ -78,12 +80,14 @@ export default function Train() {
   const nextDay = nextDayFn;
   const sel = selDay ?? nextDay;
   const dayOf = (i: number) => { const base = i >= 0 ? routine.days[i] : { name: "Entreno libre", title: "Entreno libre", exercises: [] as RxEx[] }; const extra = draft && draft.dayIdx === i ? draft.extra || [] : []; return extra.length ? { ...base, exercises: [...base.exercises, ...extra] } : base; };
-  const startFree = () => { set(st => ({ drafts: { ...st.drafts, [user.id]: { dayIdx: -1, start: Date.now(), sets: {}, extra: [] } } })); setScr({ t: "lib", mode: "add" }); };
+  const startFree = () => { const d = { dayIdx: -1, start: Date.now(), sets: {}, extra: [] }; set(st => ({ drafts: { ...st.drafts, [user.id]: d } })); syncWorkoutDraft(user.id, d); setScr({ t: "lib", mode: "add" }); };
   const addEx = (e: Ex) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; if (d.sets[e.id]) return {}; const rxn: RxEx = { exId: e.id, sets: 3, reps: "8-12", rir: "2", rest: 90 };
-    return { drafts: { ...st.drafts, [user.id]: { ...d, extra: [...(d.extra || []), rxn], sets: { ...d.sets, [e.id]: Array.from({ length: 3 }, (_, k) => { const q = lastRow(st, user.id, e.id, k); return { w: q?.w || "", r: q?.r || "", done: false }; }) } } } }; });
-  const addSet = (exId: string) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; const rows = d.sets[exId] || []; const l = rows[rows.length - 1]; return { drafts: { ...st.drafts, [user.id]: { ...d, sets: { ...d.sets, [exId]: [...rows, { w: l?.w || "", r: l?.r || "", done: false }] } } } }; });
-  const delSet = (exId: string) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; const rows = d.sets[exId] || []; if (rows.length <= 1) return {}; return { drafts: { ...st.drafts, [user.id]: { ...d, sets: { ...d.sets, [exId]: rows.slice(0, -1) } } } }; });
-  const setNote = (exId: string, v: string) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; return { drafts: { ...st.drafts, [user.id]: { ...d, notes: { ...(d.notes || {}), [exId]: v } } } }; });
+    const next = { ...d, extra: [...(d.extra || []), rxn], sets: { ...d.sets, [e.id]: Array.from({ length: 3 }, (_, k) => { const q = lastRow(st, user.id, e.id, k); return { w: q?.w || "", r: q?.r || "", done: false }; }) } };
+    syncWorkoutDraft(user.id, next);
+    return { drafts: { ...st.drafts, [user.id]: next } }; });
+  const addSet = (exId: string) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; const rows = d.sets[exId] || []; const l = rows[rows.length - 1]; const next = { ...d, sets: { ...d.sets, [exId]: [...rows, { w: l?.w || "", r: l?.r || "", done: false }] } }; syncWorkoutDraft(user.id, next); return { drafts: { ...st.drafts, [user.id]: next } }; });
+  const delSet = (exId: string) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; const rows = d.sets[exId] || []; if (rows.length <= 1) return {}; const next = { ...d, sets: { ...d.sets, [exId]: rows.slice(0, -1) } }; syncWorkoutDraft(user.id, next); return { drafts: { ...st.drafts, [user.id]: next } }; });
+  const setNote = (exId: string, v: string) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; const next = { ...d, notes: { ...(d.notes || {}), [exId]: v } }; syncWorkoutDraft(user.id, next); return { drafts: { ...st.drafts, [user.id]: next } }; });
   const shareFeed = (sess: Sess, prs: string[]) => { const items = Object.entries(sess.sets).filter(([, r]) => r.some(q => q.done)).slice(0, 3).map(([id, r]) => r.filter(q => q.done).length + " series " + nameEs(id, byId(id)?.n || id)); set(st => ({ posts: [{ id: uid(), who: user.name, kind: "comunidad", text: sess.name, likes: 0, ts: new Date().toISOString(), comments: [], stats: { time: sess.minutes + " min", vol: Math.round(volume(sess)), sets: Object.values(sess.sets).flat().filter(q => q.done).length, items, prs: prs.length } }, ...st.posts] })); setTab("comunidad"); setScr(null); };
   const exportData = () => { const blob = new Blob([JSON.stringify({ app: "moon", v: 1, history: hist, metrics: s.metrics[user.id] || [], customEx: s.customEx }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "moon-respaldo.json"; a.click(); };
   const importData = (f?: File) => { if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const j = JSON.parse(String(rd.result)); if (!Array.isArray(j.history)) throw 0; set(st => { const cur = st.history[user.id] || []; const ids = new Set(cur.map(h => h.id)); const add = (j.history as Sess[]).filter(h => h && h.id && !ids.has(h.id)); return { history: { ...st.history, [user.id]: [...cur, ...add].sort((a, b) => +new Date(b.date) - +new Date(a.date)) } }; }); alert("Respaldo importado."); } catch { alert("Ese archivo no es un respaldo válido."); } }; rd.readAsText(f); };
@@ -91,10 +95,12 @@ export default function Train() {
   const startDay = (i: number) => {
     const sets: Record<string, SetRow[]> = {};
     routine.days[i].exercises.forEach(e => { sets[e.exId] = Array.from({ length: e.sets }, (_, k) => { const p = lastRow(s, user.id, e.exId, k); return { w: p?.w || "", r: p?.r || "", done: false }; }); });
-    set(st => ({ drafts: { ...st.drafts, [user.id]: { dayIdx: i, start: Date.now(), sets } } }));
+    const next = { dayIdx: i, start: Date.now(), sets };
+    set(st => ({ drafts: { ...st.drafts, [user.id]: next } }));
+    syncWorkoutDraft(user.id, next);
     setScr({ t: "log", i, k: 0 });
   };
-  const upd = (exId: string, k: number, p: Partial<SetRow>) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; return { drafts: { ...st.drafts, [user.id]: { ...d, sets: { ...d.sets, [exId]: d.sets[exId].map((r, j) => (j === k ? { ...r, ...p } : r)) } } } }; });
+  const upd = (exId: string, k: number, p: Partial<SetRow>) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; const next = { ...d, sets: { ...d.sets, [exId]: d.sets[exId].map((r, j) => (j === k ? { ...r, ...p } : r)) } }; syncWorkoutDraft(user.id, next); return { drafts: { ...st.drafts, [user.id]: next } }; });
   const finish = () => {
     if (!draft) return;
     const sess: Sess = { id: uid(), date: new Date().toISOString(), dayIdx: draft.dayIdx, name: dayOf(draft.dayIdx).name, sets: draft.sets, minutes: Math.max(1, Math.round(elapsed / 60)) };
@@ -105,9 +111,10 @@ export default function Train() {
       if (best > before && before > 0) prs.push(byId(id)?.n || id);
     });
     set(st => { const d = { ...st.drafts }; delete d[user.id]; return { drafts: d, history: { ...st.history, [user.id]: [sess, ...(st.history[user.id] || [])] } }; });
+    syncWorkoutSession(user.id, sess, routine.id);
     setRest(null); setScr({ t: "done", sess, prs });
   };
-  const discard = () => { if (!confirm("¿Descartar este entrenamiento?")) return; set(st => { const d = { ...st.drafts }; delete d[user.id]; return { drafts: d }; }); setRest(null); setScr(null); };
+  const discard = () => { if (!confirm("¿Descartar este entrenamiento?")) return; set(st => { const d = { ...st.drafts }; delete d[user.id]; return { drafts: d }; }); syncWorkoutDraft(user.id, null); setRest(null); setScr(null); };
 
   const back = <button className="backb" onClick={() => setScr(null)}><ChevronLeft size={22} />{t("Atrás")}</button>;
 
@@ -276,7 +283,7 @@ export default function Train() {
     <div className="card" style={{ borderRadius: 24, margin: "12px 0" }}><b>{t("Configuración")}</b><div style={{ marginTop: 10 }}><span className="muted" style={{ fontSize: 12, letterSpacing: ".1em", textTransform: "uppercase" }}>Apariencia</span><div className="apgrid"><button className={"ap ap-dark" + (pref.dark ? " on" : "")} onClick={() => setPref({ dark: true })}><i /><b>Motion</b><span>Oscura</span></button><button className={"ap ap-light" + (!pref.dark ? " on" : "")} onClick={() => setPref({ dark: false })}><i /><b>Papel</b><span>Clara</span></button></div></div><div className="row" style={{ marginTop: 10 }}><span className="sp">{t("Idioma")}</span><button className={"chip" + (pref.lang === "es" ? " on" : "")} onClick={() => setPref({ lang: "es" })}>ES</button><button className={"chip" + (pref.lang === "en" ? " on" : "")} onClick={() => setPref({ lang: "en" })}>EN</button></div>
     <div className="row" style={{ marginTop: 10 }}><span className="sp">{t("Unidades")}</span><button className={"chip" + (!lbIn ? " on" : "")} onClick={() => setUnit(false)}>kg</button><button className={"chip" + (lbIn ? " on" : "")} onClick={() => setUnit(true)}>lb</button></div><div className="row" style={{ marginTop: 10 }}><span className="sp">Temporizador de descanso</span><button className={"chip" + (restOn ? " on" : "")} onClick={() => setRestOn(!restOn)}>{restOn ? "On" : "Off"}</button></div><div className="row" style={{ marginTop: 10, gap: 8 }}><button className="chip" onClick={exportData}><Download size={14} /> Exportar datos</button><label className="chip" style={{ cursor: "pointer" }}><Upload size={14} /> Importar<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label></div></div>
     <Link to="/pay" className="btn lg block" style={{ marginTop: 14 }}>{t("Ver planes")}</Link>
-    <button className="btn ghost lg block" style={{ marginTop: 10 }} onClick={logout}>{t("Cerrar sesión")}</button></div>;
+    <button className="btn ghost lg block" style={{ marginTop: 10 }} onClick={() => void logoutAsync()}>{t("Cerrar sesión")}</button></div>;
 
   const showBar = !!draft && (scr?.t === "day" || (tab === "entreno" && !scr));
   // La barra dorada "Entrenamiento en curso" solo se muestra cuando no está

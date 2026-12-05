@@ -1,7 +1,8 @@
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, X, Lock } from "lucide-react";
-import type { Ex, Sess, State } from "./store";
+import { isFirebaseMode, registerVisit, type Ex, type Sess, type State } from "./store";
+import { DEFAULT_MOON_REWARDS, getLunaPhase, MOON_PHASES, POINTS_PER_VISIT, type MoonReward } from "./services/moonSchema";
 import { dayKey, mondayOf, num, volume, weekStreak } from "./util";
 
 /** Medallas de logros inspiradas en símbolos de la mitología griega (dibujos propios). 5 niveles: Bronce, Plata, Oro, Platino, Diamante. */
@@ -69,34 +70,86 @@ export const ACHS: Ach[] = [
 
 
 
-/** Lealtad de Moon: fases de Luna por visitas (10 puntos por visita) y premios del club.
+/** Lealtad de Moon: fases de Luna por visitas (10 puntos por visita), check-in con código de recepción y premios del club.
  *  Las medallas de abajo usan sus iconos vectoriales; no dependen de imágenes externas. */
-export const MOON_PHASES = [
-  { n: "Luna nueva", min: 0, say: "Tu primera visita enciende la primera fase." },
-  { n: "Creciente", min: 6, say: "Ya llevas tus primeras visitas. Sigue así." },
-  { n: "Cuarto", min: 20, say: "Mitad luz, mitad constancia." },
-  { n: "Gibosa", min: 45, say: "Casi completa. Se nota tu disciplina." },
-  { n: "Luna llena", min: 90, say: "Ciclo completo. Constancia total." },
-];
-export const MOON_REWARDS = [
-  { name: "Acceso a un evento o activación Moon", cost: 250 },
-  { name: "Beneficio con un aliado Moon", cost: 300 },
-  { name: "Merch Moon", cost: 800 },
-];
-export function MoonLoyalty({ visits }: { visits: number }) {
-  const points = visits * 10;
-  let cur = 0; MOON_PHASES.forEach((p, i) => { if (visits >= p.min) cur = i; });
-  const next = MOON_PHASES[cur + 1];
-  const prog = next ? Math.min(100, ((visits - MOON_PHASES[cur].min) / (next.min - MOON_PHASES[cur].min)) * 100) : 100;
+export { MOON_PHASES };
+export const MOON_REWARDS = DEFAULT_MOON_REWARDS;
+
+export function MoonLoyalty({
+  userId,
+  visits,
+  rewards = DEFAULT_MOON_REWARDS,
+  checkinCode,
+  checkedInToday = false,
+}: {
+  userId: string;
+  visits: number;
+  rewards?: MoonReward[];
+  checkinCode?: string;
+  checkedInToday?: boolean;
+}) {
+  const { index: cur, phase, next, progressPct: prog, points } = getLunaPhase(visits);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [okMsg, setOkMsg] = useState<string | null>(null);
+
+  const submitCheckIn = async () => {
+    if (busy) return;
+    setErr(null);
+    setOkMsg(null);
+    setBusy(true);
+    try {
+      const res = await registerVisit(userId, code);
+      if (!res.ok) {
+        setErr(res.error || "No se pudo registrar tu visita.");
+        return;
+      }
+      setCode("");
+      setOkMsg(`Visita registrada (+${POINTS_PER_VISIT} puntos). Fase actual: ${res.lunaPhase}.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return <div className="card" style={{ borderRadius: 24, marginTop: 14 }}>
     <div className="row"><b style={{ fontSize: 18 }}>Tu fase lunar</b><span className="sp" /><span className="tag">{points} puntos</span></div>
-    <p className="muted" style={{ marginTop: 6, fontSize: 14 }}>10 puntos por visita. {MOON_PHASES[cur].say}</p>
-    <div style={{ fontSize: 15, marginTop: 10 }}>Fase actual: <b>{MOON_PHASES[cur].n}</b> · {visits} visitas</div>
+    <p className="muted" style={{ marginTop: 6, fontSize: 14 }}>{POINTS_PER_VISIT} puntos por visita. {phase.say}</p>
+    <div style={{ fontSize: 15, marginTop: 10 }}>Fase actual: <b>{phase.n}</b> · {visits} visitas</div>
     <div className="achbar" style={{ marginTop: 8 }}><i style={{ width: prog + "%" }} /></div>
     <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{next ? `Te faltan ${next.min - visits} visitas para ${next.n}.` : "Fase máxima: Luna llena."}</div>
     <div className="row" style={{ gap: 6, marginTop: 12, flexWrap: "wrap" }}>{MOON_PHASES.map((p, i) => <span key={p.n} className={"chip" + (i === cur ? " on" : "")} style={{ fontSize: 12 }}>{p.n} · {p.min}</span>)}</div>
+    <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--line)" }}>
+      <b style={{ display: "block", fontSize: 15, marginBottom: 8 }}>Check-in en recepción</b>
+      {checkedInToday ? (
+        <div style={{ fontSize: 13, color: "var(--lime)" }}>{okMsg || `Visita de hoy registrada (+${POINTS_PER_VISIT} puntos).`}</div>
+      ) : (
+        <>
+          <div className="row" style={{ gap: 8 }}>
+            <input
+              className="input"
+              style={{ flex: 1, padding: "10px 12px" }}
+              placeholder="Código de recepción"
+              value={code}
+              onChange={e => setCode(e.target.value)}
+              onKeyDown={e => e.key === "Enter" && void submitCheckIn()}
+            />
+            <button className="btn sm" disabled={busy} onClick={() => void submitCheckIn()}>
+              {busy ? "Validando..." : "Registrar visita"}
+            </button>
+          </div>
+          {err && <div style={{ color: "var(--red)", fontSize: 12, marginTop: 6 }}>{err}</div>}
+          {okMsg && <div style={{ color: "var(--lime)", fontSize: 12, marginTop: 6 }}>{okMsg}</div>}
+          {!isFirebaseMode && (
+            <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>
+              Modo demo: usa el código de prueba <b>{checkinCode || "MOON"}</b> (el código real lo define Moon).
+            </div>
+          )}
+        </>
+      )}
+    </div>
     <b style={{ display: "block", marginTop: 18, fontSize: 16 }}>Premios Moon</b>
-    {MOON_REWARDS.map(r => <div key={r.name} className="row" style={{ padding: "8px 0", fontSize: 14 }}><span className="sp">{r.name}</span><b style={{ color: points >= r.cost ? "var(--lime)" : "var(--mut)" }}>{r.cost} puntos</b></div>)}
+    {rewards.map(r => <div key={r.id || r.name} className="row" style={{ padding: "8px 0", fontSize: 14 }}><span className="sp">{r.name}</span><b style={{ color: points >= r.cost ? "var(--lime)" : "var(--mut)" }}>{r.cost} puntos</b></div>)}
     <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>Canje en recepción. Los beneficios con aliados se confirman con Moon.</p>
   </div>;
 }
@@ -145,7 +198,13 @@ export default function Achievements({ s, userId, exs, goal, onBack }: { s: Stat
       <div className="lvl"><span>Nivel</span><b>{lvl}</b></div>
       <div style={{ flex: 1 }}><b style={{ fontSize: 18 }}>{total} / {max} niveles</b><div className="achbar"><i style={{ width: (total / max * 100) + "%" }} /></div><div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{rows.filter(r => r.tier > 0).length} de {ACHS.length} medallas desbloqueadas</div></div>
     </div>
-    <MoonLoyalty visits={hist.length} />
+    <MoonLoyalty
+      userId={userId}
+      visits={(s.visits[userId] || []).length}
+      rewards={s.rewards}
+      checkinCode={s.checkinCode}
+      checkedInToday={(s.visits[userId] || []).some(v => v.dateKey === dayKey(new Date()))}
+    />
     <div className="row" style={{ gap: 8, margin: "14px 0" }}>{([["all", "Todas"], ["on", "Ganadas"], ["off", "Por ganar"]] as const).map(([k, l]) => <button key={k} className={"chip" + (filter === k ? " on" : "")} onClick={() => setFilter(k)}>{l}</button>)}</div>
     <div className="achgrid">{list.map(r => <button key={r.a.id} className="achitem" onClick={() => setOpen(r.i)}>
       <Medal a={r.a} i={r.i} tier={r.tier} />
