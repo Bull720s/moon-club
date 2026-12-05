@@ -5,6 +5,9 @@ import { mondayOf } from "./util";
 
 const ymd = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const rd = (k: string, d: number) => { const v = parseFloat(localStorage.getItem(k) || ""); return Number.isFinite(v) ? v : d; };
+// Solo primera letra en mayúscula: la regla CSS text-transform:capitalize
+// capitalizaba cada palabra ("Sábado, 5 De Diciembre"); ver index.css.
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Pantalla de resumen del día: anillo de actividad, pasos, distancia, última sesión y logros. */
 export default function Resumen({ s, userId, exs, goal, onAch }: { s: State; userId: string; exs: Ex[]; goal: number; onAch: () => void }) {
@@ -25,7 +28,7 @@ export default function Resumen({ s, userId, exs, goal, onAch }: { s: State; use
   const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
   const wk = hist.filter(h => new Date(h.date) >= mondayOf(new Date())).length;
   return <section className="rsm">
-    <div className="rs-h"><h2>Resumen</h2><span>{new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })}</span></div>
+    <div className="rs-h"><h2>Resumen</h2><span>{cap(new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }))}</span></div>
     <div className="rs-card rs-ring">
       <b className="rs-t">Anillo de actividad</b>
       <div className="rs-rb"><svg viewBox="0 0 160 160" width="150" height="150"><circle cx="80" cy="80" r={r} fill="none" stroke="rgba(255,45,85,.22)" strokeWidth="26" /><circle cx="80" cy="80" r={r} fill="none" stroke="#ff2d55" strokeWidth="26" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 80 80)" style={{ transition: "stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)" }} /><path d="M72 80h16m-6-6 6 6-6 6" stroke="#000" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 -62)" /></svg>

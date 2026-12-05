@@ -16,8 +16,24 @@ export default function Coach() {
   const s = useStore();
   const nav = useNavigate();
   // "Ver app del cliente" entra como la socia demo: si solo se navega a /app,
-  // la app ve una sesión de equipo y rebota al login.
+  // la app ve una sesión de equipo y rebota a la landing.
   const openClientApp = () => { login("mariana@demo.com", "demo1234"); nav("/app"); };
+  const [resetArm, setResetArm] = useState(false);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
+  // "Restaurar demo": antes pedía confirm() nativo del navegador. En
+  // navegadores automatizados/headless ese diálogo se auto-descarta
+  // (devuelve false) y el reset nunca corría: ni aviso, ni limpieza.
+  // Ahora la confirmación es en la propia página: primer toque arma el
+  // botón, segundo toque ejecuta el reset y muestra el aviso.
+  const doReset = async () => {
+    try {
+      resetDemo();
+      // clearBlobs (IndexedDB) puede quedarse colgado; no bloquear el reload.
+      await Promise.race([clearBlobs(), new Promise(r => setTimeout(r, 1500))]);
+    } catch { /* el reset local ya se hizo; el reload lo deja todo limpio */ }
+    setResetMsg("Datos de demostración restaurados.");
+    setTimeout(() => location.reload(), 900);
+  };
   return (
     <div className="cp">
       <aside className="side">
@@ -25,7 +41,8 @@ export default function Coach() {
         {NAV.map(([p, I, l]) => <NavLink key={p} to={"/coach/" + p} end={p === ""} className={({ isActive }) => (isActive ? "on" : "")}><I size={18} />{l}</NavLink>)}
         <div className="sp" />
         <button className="btn sm dark" onClick={openClientApp}>Ver app del cliente</button>
-        <button className="muted" style={{ fontSize: 12, marginTop: 8 }} onClick={async () => { if (!confirm("¿Restaurar datos de demostración?")) return; resetDemo(); await clearBlobs(); alert("Datos de demostración restaurados."); location.reload(); }}>Restaurar demo</button>
+        <button className="muted" style={{ fontSize: 12, marginTop: 8, ...(resetArm ? { color: "#e8a33d", fontWeight: 700 } : {}) }} onClick={() => { if (!resetArm) { setResetArm(true); return; } setResetArm(false); void doReset(); }}>{resetArm ? "Toca de nuevo para confirmar" : "Restaurar demo"}</button>
+        {resetMsg && <div style={{ fontSize: 12, marginTop: 6, color: "#55d488" }}>{resetMsg}</div>}
       </aside>
       <main className="main">
         <Routes>

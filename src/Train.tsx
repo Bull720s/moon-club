@@ -56,7 +56,7 @@ export default function Train() {
   const client = user ? s.clients.find(c => c.id === user.clientId) : undefined;
   const routine = s.routines.find(r => r.id === client?.routineId) || s.routines[0];
   const celebration = useAchCelebration(s, user?.id ?? "", exs, routine.days.length);
-  if (!user || user.role !== "client") return <Navigate to="/login" replace />;
+  if (!user || user.role !== "client") return <Navigate to="/" replace />;
 
   const setPref = (p: Partial<Prefs>) => set(st => ({ prefs: { ...st.prefs, [user.id]: { ...pref, ...p } } }));
   const hist = s.history[user.id] || [];
@@ -294,7 +294,7 @@ export default function Train() {
     <div className="shell"><div className="dev"><div className="notch" />
       {rest && restLeft > 0 && <div className="resttop"><b>Descanso</b><span style={{ fontSize: 26, fontWeight: 800 }}>{fmt(restLeft)}</span><button onClick={() => setRest(null)}>Saltar</button></div>}
       {(scr || ["tu", "comunidad", "chat"].includes(tab)) && <button className="gback" onClick={goBack} aria-label="Regresar"><ChevronLeft size={20} />Atrás</button>}
-      <div className="scr" style={showBar ? { paddingBottom: 170 } : showProg ? { paddingBottom: 190 } : undefined}>{body}</div>
+      <div className="scr" style={showBar ? { paddingBottom: 200 } : showProg ? { paddingBottom: 220 } : undefined}>{body}</div>
       {celebration}
       <Splash />
       {showBar && <div className="stickbar"><button className="sb-c" onClick={discard}>Cancelar</button><button className="sb-f" onClick={finish}>Terminar rutina</button></div>}
