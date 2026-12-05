@@ -48,11 +48,17 @@ export default function Train() {
   const [, tick] = useState(0);
   const draft = user ? s.drafts[user.id] : undefined;
   useEffect(() => { if (!draft && !rest) return; const i = setInterval(() => tick(x => x + 1), 500); return () => clearInterval(i); }, [!!draft, !!rest]);
+  const [restOn, setRestOnS] = useState(() => localStorage.getItem("moon-rest") !== "off");
+  const setRestOn = (v: boolean) => { setRestOnS(v); localStorage.setItem("moon-rest", v ? "on" : "off"); };
+  // Estos valores se calculan ANTES del retorno temprano porque
+  // useAchCelebration es un hook: si quedara debajo, al cerrar sesión React
+  // veía menos hooks que en el render anterior y la app se quedaba en negro.
+  const client = user ? s.clients.find(c => c.id === user.clientId) : undefined;
+  const routine = s.routines.find(r => r.id === client?.routineId) || s.routines[0];
+  const celebration = useAchCelebration(s, user?.id ?? "", exs, routine.days.length);
   if (!user || user.role !== "client") return <Navigate to="/login" replace />;
 
   const setPref = (p: Partial<Prefs>) => set(st => ({ prefs: { ...st.prefs, [user.id]: { ...pref, ...p } } }));
-  const client = s.clients.find(c => c.id === user.clientId);
-  const routine = s.routines.find(r => r.id === client?.routineId) || s.routines[0];
   const hist = s.history[user.id] || [];
   const byId = (id: string) => exs.find(e => e.id === id);
   const diet = (client && s.diets[client.id]) || s.nutrition;
@@ -71,10 +77,7 @@ export default function Train() {
   const nextDayFn = (() => { const l = hist.find(h => h.dayIdx >= 0); return l ? (l.dayIdx + 1) % routine.days.length : 0; })();
   const nextDay = nextDayFn;
   const sel = selDay ?? nextDay;
-  const celebration = useAchCelebration(s, user.id, exs, routine.days.length);
   const dayOf = (i: number) => { const base = i >= 0 ? routine.days[i] : { name: "Entreno libre", title: "Entreno libre", exercises: [] as RxEx[] }; const extra = draft && draft.dayIdx === i ? draft.extra || [] : []; return extra.length ? { ...base, exercises: [...base.exercises, ...extra] } : base; };
-  const [restOn, setRestOnS] = useState(() => localStorage.getItem("moon-rest") !== "off");
-  const setRestOn = (v: boolean) => { setRestOnS(v); localStorage.setItem("moon-rest", v ? "on" : "off"); };
   const startFree = () => { set(st => ({ drafts: { ...st.drafts, [user.id]: { dayIdx: -1, start: Date.now(), sets: {}, extra: [] } } })); setScr({ t: "lib", mode: "add" }); };
   const addEx = (e: Ex) => set(st => { const d = st.drafts[user.id]; if (!d) return {}; if (d.sets[e.id]) return {}; const rxn: RxEx = { exId: e.id, sets: 3, reps: "8-12", rir: "2", rest: 90 };
     return { drafts: { ...st.drafts, [user.id]: { ...d, extra: [...(d.extra || []), rxn], sets: { ...d.sets, [e.id]: Array.from({ length: 3 }, (_, k) => { const q = lastRow(st, user.id, e.id, k); return { w: q?.w || "", r: q?.r || "", done: false }; }) } } } }; });
@@ -276,6 +279,10 @@ export default function Train() {
     <button className="btn ghost lg block" style={{ marginTop: 10 }} onClick={logout}>{t("Cerrar sesión")}</button></div>;
 
   const showBar = !!draft && (scr?.t === "day" || (tab === "entreno" && !scr));
+  // La barra dorada "Entrenamiento en curso" solo se muestra cuando no está
+  // la barra de terminar rutina, para que no se tapen entre sí ni tapen el
+  // botón de cerrar sesión o los botones de Registrar.
+  const showProg = !!draft && !scr && !showBar;
   const goBack = () => {
     if (!scr) { setTab("hoy"); return; }
     if (scr.t === "log") setScr({ t: "day", i: scr.i });
@@ -287,11 +294,11 @@ export default function Train() {
     <div className="shell"><div className="dev"><div className="notch" />
       {rest && restLeft > 0 && <div className="resttop"><b>Descanso</b><span style={{ fontSize: 26, fontWeight: 800 }}>{fmt(restLeft)}</span><button onClick={() => setRest(null)}>Saltar</button></div>}
       {(scr || ["tu", "comunidad", "chat"].includes(tab)) && <button className="gback" onClick={goBack} aria-label="Regresar"><ChevronLeft size={20} />Atrás</button>}
-      <div className="scr" style={showBar ? { paddingBottom: 170 } : undefined}>{body}</div>
+      <div className="scr" style={showBar ? { paddingBottom: 170 } : showProg ? { paddingBottom: 190 } : undefined}>{body}</div>
       {celebration}
       <Splash />
       {showBar && <div className="stickbar"><button className="sb-c" onClick={discard}>Cancelar</button><button className="sb-f" onClick={finish}>Terminar rutina</button></div>}
-      {draft && !scr && <button className="prog" onClick={() => setScr({ t: "day", i: draft.dayIdx })}><div style={{ textAlign: "left" }}><b>Entrenamiento en curso</b><div style={{ fontSize: 12 }}>{dayOf(draft.dayIdx).name}</div></div><span className="sp" /><b style={{ fontSize: 24 }}>{fmt(elapsed)}</b></button>}
+      {showProg && draft && <button className="prog" onClick={() => setScr({ t: "day", i: draft.dayIdx })}><div style={{ textAlign: "left" }}><b>Entrenamiento en curso</b><div style={{ fontSize: 12 }}>{dayOf(draft.dayIdx).name}</div></div><span className="sp" /><b style={{ fontSize: 24 }}>{fmt(elapsed)}</b></button>}
       {feed !== null && <Feed onClose={() => setFeed(null)} items={routine.days[feed].exercises.flatMap(r => { const e = byId(r.exId); return e ? [{ ex: e, info: r.sets + " series x " + r.reps + " reps - RIR " + r.rir }] : []; })} />}
       <Luna app lift={!!draft && (!scr || scr.t === "day")} />
       <div className="tabs">{tabs.map(([k, I, l]) => <button key={k} className={tab === k && !scr ? "on" : ""} onClick={() => { setTab(k); setScr(null); }}><I size={21} />{t(l)}</button>)}</div>

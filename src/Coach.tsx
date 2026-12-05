@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState } from "react";
 import { nameEs } from "./entrenoData";
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Users, ClipboardList, Dumbbell, Apple, CreditCard, MessageCircle, UserPlus, Palette, Plus, Trash2, Search, Copy, BookOpen, Upload, Bell, Activity as ActIcon, HelpCircle } from "lucide-react";
 import { useStore, set, useEx, MUSCLES, BODY, uid, money, resetDemo, type Day, type Routine } from "./store";
 import ExImg from "./ExImg";
 import { ExPlayer } from "./Stats";
-import { putBlob, delBlob } from "./blobs";
+import { putBlob, delBlob, clearBlobs } from "./blobs";
 import { volume } from "./util";
 import { Planner, Activity, Ideas, NewExercise, planInfo } from "./CoachExtra";
 import { login, getState } from "./store";
@@ -14,14 +14,18 @@ const NAV = [["", LayoutDashboard, "Inicio"], ["clientes", Users, "Clientes"], [
 
 export default function Coach() {
   const s = useStore();
+  const nav = useNavigate();
+  // "Ver app del cliente" entra como la socia demo: si solo se navega a /app,
+  // la app ve una sesión de equipo y rebota al login.
+  const openClientApp = () => { login("mariana@demo.com", "demo1234"); nav("/app"); };
   return (
     <div className="cp">
       <aside className="side">
         <Link to="/" className="logo" style={{ padding: "4px 10px 18px" }}><i>M</i>{s.brand.name}</Link>
         {NAV.map(([p, I, l]) => <NavLink key={p} to={"/coach/" + p} end={p === ""} className={({ isActive }) => (isActive ? "on" : "")}><I size={18} />{l}</NavLink>)}
         <div className="sp" />
-        <Link to="/app" className="btn sm dark">Ver app del cliente</Link>
-        <button className="muted" style={{ fontSize: 12, marginTop: 8 }} onClick={() => { if (confirm("¿Restaurar datos de demostración?")) resetDemo(); }}>Restaurar demo</button>
+        <button className="btn sm dark" onClick={openClientApp}>Ver app del cliente</button>
+        <button className="muted" style={{ fontSize: 12, marginTop: 8 }} onClick={async () => { if (!confirm("¿Restaurar datos de demostración?")) return; resetDemo(); await clearBlobs(); alert("Datos de demostración restaurados."); location.reload(); }}>Restaurar demo</button>
       </aside>
       <main className="main">
         <Routes>
@@ -37,7 +41,9 @@ export default function Coach() {
 function Home() {
   const s = useStore();
   const act = s.clients.filter(c => c.status === "activo").length;
-  const rev = s.clients.filter(c => c.status === "activo").reduce((a, c) => a + (s.plans.find(p => p.name === c.plan)?.price || 0), 0);
+  // Ingreso mensual equivalente: los planes anuales se dividen entre 12.
+  // Antes se sumaba el precio anual completo como si fuera mensual ($10,350).
+  const rev = s.clients.filter(c => c.status === "activo").reduce((a, c) => { const p = s.plans.find(x => x.name === c.plan); if (!p) return a; return a + (p.interval === "año" ? p.price / 12 : p.price); }, 0);
   return <div><h1>Hola, {s.brand.coach}</h1><p className="muted" style={{ marginBottom: 20 }}>Resumen de tu negocio</p>
     <div className="grid g3">{[["Clientes activos", act], ["Ingresos mensuales", money(rev)], ["Prospectos", s.leads.length], ["Rutinas", s.routines.length]].map(([a, b]) => <div key={a as string} className="card"><div className="muted" style={{ fontSize: 13 }}>{a}</div><b style={{ fontSize: 26 }}>{b}</b></div>)}</div>
     <div className="card" style={{ marginTop: 18 }}><b>Actividad reciente</b>{s.clients.slice(0, 4).map(c => <div key={c.id} className="item"><span className="ico">{c.name[0]}</span><div className="sp"><b>{c.name}</b><div className="muted" style={{ fontSize: 12 }}>{c.goal}</div></div><span className={"tag" + (c.status === "vencido" ? " r" : "")}>{c.status}</span></div>)}</div></div>;
@@ -115,12 +121,14 @@ function Nutrition() {
 
 function Pay() {
   const s = useStore();
-  const total = s.clients.filter(c => c.status === "activo").reduce((a, c) => a + (s.plans.find(p => p.name === c.plan)?.price || 0), 0);
+  // Ingreso mensual equivalente (los planes anuales se dividen entre 12),
+  // igual que en el resumen del panel.
+  const total = s.clients.filter(c => c.status === "activo").reduce((a, c) => { const p = s.plans.find(x => x.name === c.plan); if (!p) return a; return a + (p.interval === "año" ? p.price / 12 : p.price); }, 0);
   const [f, setF] = useState({ name: "", price: 500, desc: "" });
   const link = location.origin + "/pay";
   return <div><h1>Mis pagos</h1>
     <div className="pend"><b>Pendiente:</b> conectar Stripe. Hoy los cobros son simulados (modo demostración). Al conectar la cuenta de Stripe, esta pantalla cobra de verdad.</div>
-    <div className="grid g3"><div className="card"><div className="muted" style={{ fontSize: 13 }}>Ventas totales</div><b style={{ fontSize: 24 }}>{money(total)}</b></div><div className="card"><div className="muted" style={{ fontSize: 13 }}>Ganancias netas (6% comisión)</div><b style={{ fontSize: 24 }}>{money(Math.round(total * 0.94))}</b></div></div>
+    <div className="grid g3"><div className="card"><div className="muted" style={{ fontSize: 13 }}>Ingresos mensuales (equivalente)</div><b style={{ fontSize: 24 }}>{money(total)}</b></div><div className="card"><div className="muted" style={{ fontSize: 13 }}>Ganancias netas (6% comisión)</div><b style={{ fontSize: 24 }}>{money(Math.round(total * 0.94))}</b></div></div>
     <div className="card" style={{ marginTop: 14, overflow: "auto" }}><b>Suscripciones</b><table className="tbl" style={{ marginTop: 8 }}><thead><tr><th>Nombre</th><th>Precio</th><th>Recurrencia</th><th /></tr></thead><tbody>{s.plans.map(p => <tr key={p.id}><td><b>{p.name}</b><div className="muted" style={{ fontSize: 12 }}>{p.desc}</div></td><td>{money(p.price)}</td><td>cada {p.interval}</td><td><button onClick={() => set(st => ({ plans: st.plans.filter(x => x.id !== p.id) }))}><Trash2 size={16} /></button></td></tr>)}</tbody></table>
       <div className="row" style={{ marginTop: 12, flexWrap: "wrap" }}><input className="input" style={{ maxWidth: 180 }} placeholder="Nombre del plan" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /><input className="input" style={{ maxWidth: 110 }} type="number" value={f.price} onChange={e => setF({ ...f, price: +e.target.value })} /><input className="input" style={{ maxWidth: 260 }} placeholder="Descripción" value={f.desc} onChange={e => setF({ ...f, desc: e.target.value })} /><button className="btn sm" onClick={() => { if (!f.name) return; set(st => ({ plans: [...st.plans, { id: uid(), name: f.name, price: f.price, desc: f.desc, interval: "mes" }] })); setF({ name: "", price: 500, desc: "" }); }}><Plus size={16} />Crear plan</button></div></div>
     <div className="card row" style={{ marginTop: 14 }}><div className="sp"><b>Link de suscripción para tus clientes</b><div className="muted" style={{ fontSize: 13 }}>{link}</div></div><button className="btn sm ghost" onClick={() => navigator.clipboard?.writeText(link)}><Copy size={16} />Copiar</button></div>

@@ -131,6 +131,7 @@ const seed = (): State => ({
   users: [
     { id: "u-mariana", name: "Mariana G.", email: "mariana@demo.com", hash: hashPw("demo1234"), role: "client", clientId: "c1" },
     { id: "u-equipo", name: "Equipo Moon", email: "equipo@moon.demo", hash: hashPw("demo1234"), role: "coach" },
+    { id: "u-alex", name: "Alex R.", email: "alex@moon.demo", hash: hashPw("demo1234"), role: "coach" },
   ],
   foodLog: {}, customEx: [], ideas: [{ id: "i1", text: "Poder duplicar un día de la rutina con un toque", votes: 7, kind: "idea", status: "abierta" }, { id: "i2", text: "El temporizador se reinicia al cambiar de pantalla", votes: 2, kind: "error", status: "resuelta" }], notes: { c1: "Prefiere entrenar en la mañana." }, ann: [{ id: "a1", text: "Esta semana vamos por constancia: 3 días. Revisa tu rutina.", ts: iso(1), push: true }], prefs: {}, lib: { enabled: true, slug: "moon" }, plan: { c1: { from: iso(3), to: iso(-27) } },
   resources: [{ id: "rs0", title: "Bienvenido y cómo empezar", cat: "Primeros pasos", type: "text", desc: "Descarga la app, inicia sesión con tu correo y abre tu rutina del día. Registra tu peso y repeticiones en cada serie.", cover: PHOTOS.gym4 }, { id: "rs1", title: "Guía de hidratación y suplementos", cat: "Alimentación", type: "text", desc: "Toma 3.5 L de agua al día. Creatina 5 g diarios. Proteína para completar la meta diaria.", cover: PHOTOS.food2 }, { id: "rs2", title: "Cómo calcular tu RIR", cat: "Entrenamiento", type: "text", desc: "RIR son las repeticiones que te quedan en reserva. RIR 2 significa que podrías hacer 2 repeticiones más antes del fallo.", cover: PHOTOS.gym9 }, { id: "rs3", title: "Técnica de sentadilla (ejemplo, enlace)", cat: "Entrenamiento", type: "link", url: "https://www.youtube.com/results?search_query=tecnica+sentadilla", cover: PHOTOS.gym10 }, { id: "rs4", title: "Post workout (receta)", cat: "Alimentación", type: "text", desc: "Yogurt griego, fruta, avena y miel. Aprox. 380 kcal y 30 g de proteína.", cover: PHOTOS.yogurt }],
@@ -138,7 +139,7 @@ const seed = (): State => ({
   session: null, history: { "u-mariana": genHistory() }, drafts: {}, sub: null,
 });
 
-const KEY = "moon-v1";
+const KEY = "moon-v2";
 let state: State = (() => { try { const s = localStorage.getItem(KEY); if (s) return { ...seed(), ...JSON.parse(s) }; } catch { /* ignore */ } return seed(); })();
 const subs = new Set<() => void>();
 export const getState = () => state;

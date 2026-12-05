@@ -8,6 +8,9 @@ import Heat from "./Heat";
 
 const done = (s: Sess) => Object.values(s.sets).flat().filter(r => r.done);
 const mus = (id: string, exs: Ex[]) => exs.find(e => e.id === id)?.tg || "";
+// Solo la primera letra en mayúscula: "Diciembre de 2026", no "Diciembre De 2026"
+// (text-transform: capitalize ponía en mayúscula también el "de").
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Gráfica semanal de duración, volumen o repeticiones (8 semanas). */
 export function WeeklyChart({ hist }: { hist: Sess[] }) {
@@ -31,7 +34,7 @@ export function MonthCal({ hist }: { hist: Sess[] }) {
   const days = new Set(hist.filter(h => { const d = new Date(h.date); return d.getFullYear() === y && d.getMonth() === m; }).map(h => new Date(h.date).getDate()));
   const today = new Date();
   return <div className="card" style={{ borderRadius: 24, margin: "12px 0" }}>
-    <div className="row"><button className="gbtn" onClick={() => setOff(off - 1)} aria-label="Mes anterior"><ChevronLeft size={20} /></button><b className="sp" style={{ textAlign: "center", textTransform: "capitalize" }}>{base.toLocaleDateString("es-MX", { month: "long", year: "numeric" })}</b><button className="gbtn" onClick={() => setOff(off + 1)} disabled={off >= 0} aria-label="Mes siguiente"><ChevronRight size={20} /></button></div>
+    <div className="row"><button className="gbtn" onClick={() => setOff(off - 1)} aria-label="Mes anterior"><ChevronLeft size={20} /></button><b className="sp" style={{ textAlign: "center" }}>{cap(base.toLocaleDateString("es-MX", { month: "long", year: "numeric" }))}</b><button className="gbtn" onClick={() => setOff(off + 1)} disabled={off >= 0} aria-label="Mes siguiente"><ChevronRight size={20} /></button></div>
     <div className="mcal">{["L", "M", "M", "J", "V", "S", "D"].map((d, i) => <small key={i}>{d}</small>)}{Array.from({ length: first }, (_, i) => <span key={"e" + i} />)}{Array.from({ length: n }, (_, i) => { const d = i + 1; const t = off === 0 && d === today.getDate(); return <span key={d} className={(days.has(d) ? "on " : "") + (t ? "today" : "")}>{d}</span>; })}</div>
     <p className="muted" style={{ fontSize: 12 }}>{days.size} días entrenados este mes.</p>
   </div>;
@@ -52,7 +55,7 @@ export function Insights({ hist, exs }: { hist: Sess[]; exs: Ex[] }) {
     <div className="card" style={{ borderRadius: 24, margin: "12px 0" }}><b>Ejercicios principales</b>
       {top.map(([id, n], i) => <div key={id} className="row" style={{ padding: "7px 0" }}><span className="muted" style={{ width: 22 }}>{i + 1}</span><span className="sp">{nameEs(id, exs.find(e => e.id === id)?.n || id)}</span><b>{n} series</b></div>)}
       {top.length === 0 && <p className="muted">Entrena para ver tu lista.</p>}</div>
-    <div className="card" style={{ borderRadius: 24, margin: "12px 0" }}><b style={{ textTransform: "capitalize" }}>Informe de {now.toLocaleDateString("es-MX", { month: "long" })}</b>
+    <div className="card" style={{ borderRadius: 24, margin: "12px 0" }}><b>Informe de {cap(now.toLocaleDateString("es-MX", { month: "long" }))}</b>
       <div className="grid" style={{ gridTemplateColumns: "repeat(4,1fr)", gap: 8, marginTop: 10 }}>{[[ms.length, "entrenos"], [msets, "series"], [mvol.toLocaleString(), "kg"], [Math.round(mmin / 60 * 10) / 10, "horas"]].map(([a, b]) => <div key={String(b)} className="stat"><b style={{ fontSize: 17 }}>{a}</b><span>{b}</span></div>)}</div></div>
   </div>;
 }

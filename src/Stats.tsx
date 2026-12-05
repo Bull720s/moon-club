@@ -8,6 +8,9 @@ import { nameEs } from "./entrenoData";
 import { PASTEL, PV, num, volume, dayKey, weekStreak } from "./util";
 import Achievements, { AchievementsCard, achTotals } from "./Achievements";
 
+// Solo la primera letra en mayúscula: "Diciembre de 2026", no "Diciembre De 2026".
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** Reproductor de un ejercicio: usa el video del coach si existe, si no la animación gratuita. */
 export function ExPlayer({ ex, fill }: { ex: Ex; fill?: boolean }) {
   const s = useStore();
@@ -95,7 +98,7 @@ function Cal({ hist, onBack }: { hist: State["history"][string]; onBack: () => v
   const list = sel ? by[sel] || [] : [];
   return <div>
     <button className="backb" onClick={onBack}>‹ Atrás</button>
-    <div className="row" style={{ margin: "12px 0" }}><button className="calnav" onClick={() => setM(new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label="mes anterior">‹</button><b className="sp" style={{ textAlign: "center", fontSize: 18, textTransform: "capitalize" }}>{m.toLocaleDateString("es-MX", { month: "long", year: "numeric" })}</b><button className="calnav" onClick={() => setM(new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="mes siguiente">›</button></div>
+    <div className="row" style={{ margin: "12px 0" }}><button className="calnav" onClick={() => setM(new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label="mes anterior">‹</button><b className="sp" style={{ textAlign: "center", fontSize: 18 }}>{cap(m.toLocaleDateString("es-MX", { month: "long", year: "numeric" }))}</b><button className="calnav" onClick={() => setM(new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="mes siguiente">›</button></div>
     <div className="calg">{["L", "M", "M", "J", "V", "S", "D"].map((d, i) => <span key={i} className="calh">{d}</span>)}{cells.map((d, i) => d ? <button key={i} className={"cald" + (by[d.toDateString()] ? " has" : "") + (sel === d.toDateString() ? " sel" : "") + (d.toDateString() === new Date().toDateString() ? " today" : "")} onClick={() => setSel(d.toDateString())}>{d.getDate()}</button> : <span key={i} />)}</div>
     {sel && <div style={{ marginTop: 16 }}>{list.length === 0 ? <div className="card muted" style={{ borderRadius: 18, textAlign: "center" }}>Sin entreno ese día</div> : list.map(h => <div key={h.id} className="card" style={{ borderRadius: 18, marginBottom: 8 }}><b>{h.name}</b><div className="muted" style={{ fontSize: 13, marginTop: 2 }}>{h.minutes} min · {Object.values(h.sets).flat().filter(r => r.done).length} series</div></div>)}</div>}
   </div>;
