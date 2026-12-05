@@ -102,6 +102,8 @@ export function MoonLoyalty({ visits }: { visits: number }) {
 }
 
 const tierOf = (a: Ach, v: number) => a.th.filter(t => v >= t).length;
+// Unidad en singular cuando el valor es 1: "1 día", no "1 días".
+const unitFor = (u: string, v: number) => (v === 1 ? (u === "meses" ? "mes" : u.endsWith("s") ? u.slice(0, -1) : u) : u);
 const hueOf = (i: number) => Math.round((i * 360) / ACHS.length + 8);
 
 export function Medal({ a, i, tier, size = 76 }: { a: Ach; i: number; tier: number; size?: number }) {
@@ -159,7 +161,7 @@ export default function Achievements({ s, userId, exs, goal, onBack }: { s: Stat
       <p className="muted" style={{ textAlign: "center", fontSize: 14 }}>{cur.a.desc}</p>
       <div className="steps">{cur.a.th.map((t, k) => <div key={k} className={k < cur.tier ? "done" : ""}><i style={k < cur.tier ? { background: `linear-gradient(${TIERS[k].a},${TIERS[k].b})`, boxShadow: `0 0 10px ${TIERS[k].glow}` } : undefined} /><b>{TIERS[k].n}</b><span>{t.toLocaleString("es-MX")}</span></div>)}</div>
       <div className="achbar" style={{ marginTop: 12 }}><i style={{ width: (next ? Math.min(100, (cur.v - prev) / (next - prev) * 100) : 100) + "%" }} /></div>
-      <div style={{ textAlign: "center", marginTop: 8, fontSize: 14 }}>{next ? <>Llevas <b>{cur.v.toLocaleString("es-MX")}</b> {cur.a.unit}. Te faltan <b>{(next - cur.v).toLocaleString("es-MX")}</b> para {TIERS[cur.tier].n}.</> : <>Nivel máximo: <b>{cur.v.toLocaleString("es-MX")}</b> {cur.a.unit}. Eres Diamante.</>}</div>
+      <div style={{ textAlign: "center", marginTop: 8, fontSize: 14 }}>{next ? <>Llevas <b>{cur.v.toLocaleString("es-MX")}</b> {unitFor(cur.a.unit, cur.v)}. Te faltan <b>{(next - cur.v).toLocaleString("es-MX")}</b> para {TIERS[cur.tier].n}.</> : <>Nivel máximo: <b>{cur.v.toLocaleString("es-MX")}</b> {unitFor(cur.a.unit, cur.v)}. Eres Diamante.</>}</div>
     </div></div>}
   </div>;
 }
@@ -188,7 +190,7 @@ export function useAchCelebration(s: State, userId: string, exs: Ex[], goal: num
     <div style={{ display: "grid", placeItems: "center", margin: "12px 0" }}><div className="big-medal"><Medal a={a} i={show.i} tier={show.tier} size={140} /></div></div>
     <h2 style={{ margin: "0 0 4px" }}>{a.name}</h2>
     <p style={{ color: t.a, fontWeight: 700, margin: "0 0 6px" }}>{t.n}</p>
-    <p className="muted" style={{ fontSize: 14 }}>{a.desc}: {a.val(ctx).toLocaleString("es-MX")} {a.unit}</p>
+    <p className="muted" style={{ fontSize: 14 }}>{a.desc}: {a.val(ctx).toLocaleString("es-MX")} {unitFor(a.unit, a.val(ctx))}</p>
     <button className="btn lg block" style={{ marginTop: 14 }} onClick={close}>Genial</button>
   </div></div>;
 }

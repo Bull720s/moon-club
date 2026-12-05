@@ -11,12 +11,14 @@ export default function Auth() {
   const [err, setErr] = useState<string | null>(null);
   const go = (r: "client" | "coach") => nav(r === "coach" ? "/coach" : "/app");
   const submit = () => {
+    if (!f.email.trim() || !f.pw) return setErr("Escribe tu correo y tu contraseña.");
+    if (mode === "up" && !f.name.trim()) return setErr("Escribe tu nombre.");
     const e = mode === "in" ? login(f.email, f.pw) : register(f.name, f.email, f.pw, role);
     if (e) return setErr(e);
     const u = getState().users.find(x => x.id === getState().session);
     go(u?.role || "client");
   };
-  const demo = (email: string, r: "client" | "coach") => { login(email, "demo1234"); go(r); };
+  const demo = (email: string, r: "client" | "coach") => { const e = login(email, "demo1234"); if (e) return setErr(e); go(r); };
   return (
     <div className="shell"><div className="card" style={{ width: 420, maxWidth: "100%", padding: 28, borderRadius: 30 }}>
       <Link to="/" className="logo" style={{ justifyContent: "center", marginBottom: 18 }}><span style={{ background: "#000", borderRadius: 12, padding: "8px 12px", display: "grid", placeItems: "center" }}><img src={logoFull} alt="Moon Wellness Club" style={{ height: 26, display: "block" }} /></span></Link>
@@ -36,6 +38,7 @@ export default function Auth() {
       <div className="grid">
         <button className="btn ghost" onClick={() => demo("mariana@demo.com", "client")}>Socia: Mariana G. (5 días, 2800 kcal)</button>
         <button className="btn ghost" onClick={() => demo("equipo@moon.demo", "coach")}>Coach: Equipo Moon</button>
+        <button className="btn ghost" onClick={() => demo("alex@moon.demo", "coach")}>Admin: Alex R. (Recepcionista)</button>
       </div>
       <p className="muted" style={{ fontSize: 11, marginTop: 16, textAlign: "center", lineHeight: 1.5 }}>Las cuentas se guardan solo en este dispositivo hasta conectar Supabase. No uses una contraseña que ya uses en otro lado.</p>
     </div></div>

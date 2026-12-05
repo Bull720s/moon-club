@@ -12,16 +12,27 @@ Código: `moon-club` (Vite + React + TypeScript). Todo se guarda en el navegador
 
 - Sitio del club con rutinas Moon (Fuerza para empezar, Empuje, Jalón, Pierna, Glúteo), fases de Luna, membresías y datos reales del club (dirección, Instagram, correo).
 - Asistente Luna (preguntas rápidas sobre el club y la app).
-- Cuentas por usuario (registro y login de socia o equipo). Cuentas demo: Mariana G. (socia) y Equipo Moon.
+- Cuentas por usuario (registro y login de socia o equipo). Cuentas demo: Mariana G. (socia), Equipo Moon (coach) y Alex R. (recepcionista/admin).
 - App del socio `/app`: Hoy, rutina de 5 días, registro de peso y reps por serie, peso de la sesión anterior, temporizador de descanso, récords, racha semanal, recuento anual, estadísticas (kg/lb), fotos de progreso, métricas corporales, plan alimenticio, biblioteca, comunidad, chat, compartir imagen para redes, logros y fases de Luna con premios.
 - Panel del equipo `/coach`: socios, constructor de rutinas, librería, nutrición, recursos, pagos (simulados), comunidad, prospectos, personalizar app.
 - Modo offline: service worker + manifest (instalable como app).
 - Ejercicios: free-exercise-db (dominio público). Sin GIFs de pago.
 
+## Corregido 2026-12-05 (rama `correcciones-demo`, para presentación a Moon)
+
+- **Cerrar sesión ya no deja la pantalla en negro**: en `Train.tsx` dos hooks (`useAchCelebration` y el estado del temporizador de descanso) estaban debajo del retorno temprano a `/login`; al salir, React veía menos hooks y la app se rompía. Ahora todos los hooks corren antes del retorno. De paso se resolvieron los 2 errores de lint que había en `Train.tsx`.
+- **Rutas directas (`/app`, `/login`)**: `vercel.json` ya tenía el preset Vite y el rewrite SPA a `/index.html`; los 404 que se vieron eran del service worker de la app estática anterior, que seguía sirviendo la versión vieja en navegadores que ya la habían visitado. El caché del service worker se subió a `moon-v2` para borrar los cachés viejos, y la clave de datos locales pasó de `moon-v1` a `moon-v2` para no heredar el estado guardado de la app estática (ese estado viejo era el que mostraba precios, cuentas y publicaciones de la versión anterior).
+- **Cuentas demo**: se recuperó la tercera cuenta (Alex R., recepcionista) y "Restaurar demo" ahora sí restaura el estado inicial (incluye borrar videos/recursos subidos), avisa con un mensaje y recarga la página.
+- **Barra dorada "Entrenamiento en curso"**: ya no tapa el botón de cerrar sesión ni los botones de Registrar; además ya no se muestra a la vez que la barra de terminar rutina.
+- **Precios del landing**: ya eran los del repo (Mensual $850, Anual Estándar $9,500, Anual Plus $10,000); los de Trimestral $750/mes y Anual $600/mes que se vieron eran de la versión estática vieja servida por el caché. Moon debe confirmar los reales de todos modos.
+- **Ingresos del panel**: "Ingresos mensuales" ya no suma el precio anual completo ($10,350); ahora es el equivalente mensual (planes anuales entre 12): con los clientes demo da $1,641.67. Lo mismo en "Mis pagos".
+- **Maqueta del landing**: la tira de la semana usa las fechas reales de la semana actual y la barra ya no dice "Rutina en progreso · 01:06"; ahora dice "Tu rutina de hoy · Empezar".
+- **Textos**: "Diciembre de 2026" (antes "Diciembre De 2026"), "1 día" (antes "1 días"), el login ya avisa si se envía vacío, y "Ver app del cliente" entra como la socia demo en vez de rebotar al login.
+
 ## Falta (confirmar con Moon)
 
 1. **Precios**: el repo del club dice Mensual $850, Anual Estándar $9,500 y Anual Plus $10,000, pero una revisión anterior de la app desplegada vio Trimestral $2,250 y Anual $8,400. Moon debe confirmar cuáles son los reales. No se cambió ningún precio en este PR.
-2. **PIN de admin**: la app estática anterior tenía un PIN de acceso al panel. No se inventó uno nuevo; Moon debe definirlo.
+2. **PIN de admin**: la app estática anterior tenía un PIN de acceso al panel. No se inventó uno nuevo; Moon debe definirlo. (El check-in con código para ganar puntos es propuesta de Luis, fase posterior; no está en la app.)
 3. **Aliados**: Moon tiene colaboraciones reales (por ejemplo Victorious). Los nombres y beneficios NO están en la app; Moon debe confirmar cuáles listar.
 4. **Horarios**: no se publican horarios (no están verificados). La app anterior los tenía en una pantalla sin enlazar; no se trajeron.
 5. **Pagos y backend**: hoy las cuentas y datos viven solo en el dispositivo donde se registran. Para datos reales hace falta backend (Supabase o similar) y procesador de pagos (Stripe). Los pagos del panel son simulados.
@@ -30,3 +41,4 @@ Código: `moon-club` (Vite + React + TypeScript). Todo se guarda en el navegador
 8. **Vercel**: el proyecto debe usar el preset de framework **Vite** (build `npm run build`, salida `dist`). Si el proyecto de Vercel sigue en modo estático, hay que cambiarlo en el dashboard (ver `vercel.json`).
 9. **Textos de ejemplo**: la dieta de 2800 kcal, el historial de Mariana G. y las publicaciones son datos de ejemplo.
 10. **Notificaciones push reales**.
+11. **Fotos y videos reales del gimnasio**: la animación de cada ejercicio y la "Rutina en video" usan ilustraciones y fotos genéricas de stock, no del gimnasio Moon. Faltan fotos/videos reales de Moon; no se inventaron.

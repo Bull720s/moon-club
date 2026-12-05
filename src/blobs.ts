@@ -19,3 +19,6 @@ export async function delBlob(key: string) {
   const db = await open();
   return new Promise<void>(res => { const t = db.transaction("b", "readwrite"); t.objectStore("b").delete(key); t.oncomplete = () => res(); });
 }
+export async function clearBlobs() {
+  await new Promise<void>(res => { const r = indexedDB.deleteDatabase(DB); r.onsuccess = () => res(); r.onerror = () => res(); r.onblocked = () => res(); });
+}

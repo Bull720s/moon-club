@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Star, Menu, Calendar, Bell, FileText, Dumbbell, Camera, ClipboardList, BarChart3, MessageCircle, Share2, Check } from "lucide-react";
 import { PHOTOS, money } from "./store";
+import { mondayOf } from "./util";
 import Luna from "./Luna";
 import { Footer } from "./Guide";
 
@@ -30,10 +31,15 @@ const FAQ = [
 ];
 
 export function PhoneHome() {
+  // Semana real (lunes a domingo de la semana actual), no fechas fijas:
+  // la maqueta anterior decía Lun 13 … Dom 19 aunque el 13 de diciembre
+  // de 2026 cae domingo.
+  const mon = mondayOf(new Date());
+  const todayMid = new Date(); todayMid.setHours(0, 0, 0, 0);
   return (
     <div className="phone"><div className="notch" /><div style={{ padding: "40px 16px 16px" }}>
       <div className="row"><div className="logo"><i style={{ width: 30, height: 30 }}>M</i></div><div className="sp" /><Calendar size={16} /><Bell size={16} /></div>
-      <div className="days">{["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d, i) => <div key={d} className={"day" + (i === 1 || i === 2 ? " done" : "") + (i === 2 ? " today" : "")}>{d}<span>{i === 1 || i === 2 ? "✓" : 12 + i + 1}</span></div>)}</div>
+      <div className="days">{["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d, i) => { const dt = new Date(mon); dt.setDate(dt.getDate() + i); const isToday = +dt === +todayMid; const past = +dt < +todayMid; return <div key={d} className={"day" + (past ? " done" : "") + (isToday ? " today" : "")}>{d}<span>{past ? "✓" : dt.getDate()}</span></div>; })}</div>
       <b>Entrenamiento</b>
       <div className="card" style={{ padding: 6, marginTop: 8 }}>
         <div className="muted" style={{ fontSize: 10, padding: "6px 10px" }}>Aumento de masa muscular</div>
@@ -41,7 +47,7 @@ export function PhoneHome() {
       </div>
       <b style={{ display: "block", marginTop: 14 }}>Otros recursos</b>
       <div className="item" style={{ padding: "11px 8px" }}><span className="ico"><FileText size={16} /></span>Plan alimenticio<span className="sp" />›</div>
-      <div className="prog" style={{ position: "static", width: "auto", marginTop: 6 }}><div><b style={{ fontSize: 12 }}>Rutina en progreso</b><div style={{ fontSize: 10 }}>6 ejercicios restantes</div></div><span className="sp" /><b style={{ fontSize: 22 }}>01:06</b></div>
+      <div className="prog" style={{ position: "static", width: "auto", marginTop: 6 }}><div><b style={{ fontSize: 12 }}>Tu rutina de hoy</b><div style={{ fontSize: 10 }}>Fuerza para empezar · 6 ejercicios</div></div><span className="sp" /><b style={{ fontSize: 15 }}>Empezar</b></div>
     </div></div>
   );
 }
