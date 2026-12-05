@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { Home, Users, Plus as PlusI, Search as SearchI, CalendarDays, PieChart, Timer, StickyNote, Download, Upload, MessageCircle, User, ChevronLeft, ChevronRight, Play, Check, Minus, Plus, Share2, Flame, Film, BookOpen, Ruler, Bell, Dumbbell, Utensils, History, PlayCircle } from "lucide-react";
+import { Home, Users, Plus as PlusI, Search as SearchI, CalendarDays, PieChart, Timer, StickyNote, Download, Upload, MessageCircle, User, ChevronLeft, ChevronRight, Play, Check, Minus, Plus, Share2, Flame, Film, BookOpen, Ruler, Bell, Dumbbell, Utensils, History, PlayCircle, Moon } from "lucide-react";
 import { useStore, set, useEx, MUSCLES, BODY, EQUIP, uid, me, lastRow, logout, type Ex, type RxEx, type SetRow, type Sess, IMG, type Recipe, type Prefs, type FoodDay } from "./store";
 import { Community, Chat } from "./Social";
 import ExLibrary from "./Library";
@@ -15,7 +15,6 @@ import { useT, usePrefs } from "./i18n";
 import { ExPlayer, Feed, Resources, Metrics, Progress, shareCard } from "./Stats";
 const MUS_ES: Record<string, string> = { chest: "Pecho", shoulders: "Hombros", biceps: "Bíceps", triceps: "Tríceps", lats: "Dorsales", traps: "Trapecio", lowback: "Lumbar", abs: "Abdomen", quads: "Cuádriceps", hams: "Isquiotibiales", glutes: "Glúteos", calves: "Pantorrillas" };
 import { PV, fmt, num, mondayOf, volume, dayKey } from "./util";
-import lunaReal from "../img/luna-real.jpg";
 
 const DOW = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
@@ -208,7 +207,7 @@ export default function Train() {
     body = <div>{back}<h2 className="big">Historial</h2><p className="muted" style={{ margin: "4px 0 12px" }}>{hist.length} sesiones</p>{hist.map(h => <details key={h.id} className="card" style={{ marginBottom: 10, borderRadius: 22, padding: 14 }}><summary className="row" style={{ listStyle: "none", cursor: "pointer" }}><b className="sp">{h.name}</b><span className="muted" style={{ fontSize: 12 }}>{new Date(h.date).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} · {Math.round(volume(h)).toLocaleString()} kg · {h.minutes} min</span></summary>{Object.entries(h.sets).map(([id, rows]) => <div key={id} style={{ fontSize: 13, padding: "6px 0" }}><b>{nameEs(id, byId(id)?.n || id)}</b>: {rows.filter(r => r.done).map(r => r.w + " x " + r.r).join(", ") || "sin series"}</div>)}</details>)}</div>;
   } else if (scr?.t === "done") {
     const { sess, prs } = scr;
-    body = <div><div className="hero" style={{ background: "var(--lime)", textAlign: "center" }}><img src={lunaReal} alt="Luna" style={{ width: 96, height: 96, borderRadius: "50%", objectFit: "cover", background: "#000", display: "block", margin: "0 auto 8px" }} /><h2 className="big">¡Entrenamiento terminado!</h2><div>{sess.name} · {sess.minutes} min</div></div>
+    body = <div><div className="hero" style={{ background: "var(--lime)", textAlign: "center" }}><span style={{ width: 96, height: 96, borderRadius: "50%", background: "#000", display: "grid", placeItems: "center", margin: "0 auto 8px" }}><Moon size={48} color="#e8a33d" fill="#e8a33d" /></span><h2 className="big">¡Entrenamiento terminado!</h2><div>{sess.name} · {sess.minutes} min</div></div>
       <div className="grid" style={{ margin: "14px 0", gridTemplateColumns: "repeat(3,1fr)", gap: 8 }}><div className="stat"><b>{Math.round(volume(sess)).toLocaleString()}</b><span>kg de volumen</span></div><div className="stat"><b>{Object.values(sess.sets).flat().filter(r => r.done).length}</b><span>series hechas</span></div><div className="stat"><b>{prs.length}</b><span>récords nuevos</span></div></div>
       {prs.length > 0 && <div className="card" style={{ borderRadius: 24, marginBottom: 14 }}><b>Récords de peso</b>{prs.map(p => <div key={p} style={{ padding: "6px 0" }}>{p}</div>)}</div>}
       <button className="btn lg block" onClick={() => shareCard(sess, s.brand.coach, prs)}><Share2 size={20} />Compartir imagen</button>

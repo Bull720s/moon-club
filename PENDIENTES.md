@@ -2,6 +2,12 @@
 
 Código: `moon-club` (Vite + React + TypeScript). Todo se guarda en el navegador (localStorage + IndexedDB). Es una demo de frontend, sin backend.
 
+## Decisiones de Luis (2026-12-05, corrección al brief)
+
+- **App sencilla, cambios mínimos**: es la réplica de la app Aetherium con solo el cambio de marca (nombre, colores, logo, textos) y los datos reales de Moon. No se rediseñaron pantallas ni se agregaron funciones o secciones nuevas. Lo que en Aetherium era venta del software a coaches (marquesina de coaches, testimonios, programa de embajadores, precios por número de clientes) no se trasladó: no aplica a Moon y los nombres/testimonios eran inventados.
+- **Luna NO es un personaje**: la asistente se llama Luna y su identidad es SOLO una luna creciente dorada sencilla (icono), sin cara, sin cuerpo, sin persona. La mascota personificada generada (luna con cara, diadema y tenis) quedó DESCARTADA: no está en la app ni en el repo (el archivo generado quedó solo en `~/workspace/moon-diseno/`, sin usar).
+- **Logo**: el logo aprobado (luna creciente dorada + texto MOON) es un PNG binario y no se puede subir al repo por el conector (solo texto); la app usa el logo propio del club que ya estaba en el repo (`img/logo-full.png`) y el icono de luna creciente dorada para Luna.
+
 ## Hecho
 
 - Sitio del club con rutinas Moon (Fuerza para empezar, Empuje, Jalón, Pierna, Glúteo), fases de Luna, membresías y datos reales del club (dirección, Instagram, correo).

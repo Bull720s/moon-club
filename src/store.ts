@@ -6,7 +6,7 @@ let exCache: Ex[] | null = null;
 let exPromise: Promise<Ex[]> | null = null;
 export function loadEx() {
   if (exCache) return Promise.resolve(exCache);
-  if (!exPromise) exPromise = Promise.all([fetch("/ex.json").then(r => r.json()), fetch("/ex-extra.json").then(r => r.json()).catch(() => [])]).then(([d, x]: [Ex[], Ex[]]) => (exCache = [...d, ...x].map(e => ({ ...e, n: (e.n.replace(/в°/g, "°")).replace(/^./, c => c.toUpperCase()) }))));
+  if (!exPromise) exPromise = Promise.all([...Array.from({ length: 8 }, (_, i) => fetch(`/ex-p${i + 1}.json`).then(r => r.json())), fetch("/ex-extra.json").then(r => r.json()).catch(() => [])]).then((parts: Ex[][]) => (exCache = parts.flat().map(e => ({ ...e, n: (e.n.replace(/в°/g, "°")).replace(/^./, c => c.toUpperCase()) }))));
   return exPromise;
 }
 const EMPTY: Ex[] = [];

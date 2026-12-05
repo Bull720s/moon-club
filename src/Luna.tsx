@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import lunaReal from "../img/luna-real.jpg";
+import { Moon } from "lucide-react";
 
 /** Luna: asistente de Moon Wellness Club. Misma conducta que el asistente del demo
- *  original (preguntas rápidas + respuesta con pausa), con imagen de luna real. */
+ *  original (preguntas rápidas + respuesta con pausa). Su identidad es solo una
+ *  luna creciente dorada sencilla, sin personaje. */
 const QA: [string, string][] = [
   ["¿Cuánto cuesta la membresía?", "Mensual $850 al mes, Anual Estándar $9,500 al año y Anual Plus $10,000 al año. Los precios se confirman en recepción."],
   ["¿Dónde está Moon?", "En San Telmo Town Center, Prol. Gral. Ignacio Zaragoza 4200, Trojes de Alonso, Aguascalientes, CP 20115."],
@@ -37,12 +38,12 @@ export default function Luna({ app = false, lift = false }: { app?: boolean; lif
   return (
     <div style={app ? { position: "absolute", right: 16, bottom: lift ? 172 : 96, zIndex: 60, transition: "bottom .2s" } : { position: "fixed", right: 16, bottom: 16, zIndex: 60 }}>
       {open && <div className="card" style={{ width: app ? 270 : 300, marginBottom: 10, borderRadius: 22, boxShadow: "0 20px 50px rgba(0,0,0,.15)" }}>
-        <div className="row"><img src={lunaReal} alt="Luna" style={{ width: 36, height: 36, borderRadius: "50%", objectFit: "cover", background: "#000", flex: "none" }} /><b className="sp">Luna <span style={{ color: "#b97f22", fontSize: 12 }}>● en línea</span></b><button onClick={() => setOpen(false)} aria-label="cerrar">X</button></div>
+        <div className="row"><span style={{ width: 36, height: 36, borderRadius: "50%", background: "#000", display: "grid", placeItems: "center", flex: "none" }}><Moon size={20} color="#e8a33d" fill="#e8a33d" /></span><b className="sp">Luna <span style={{ color: "#b97f22", fontSize: 12 }}>● en línea</span></b><button onClick={() => setOpen(false)} aria-label="cerrar">X</button></div>
         <p style={{ margin: "10px 0", fontSize: 14 }}>{thinking ? "Luna está pensando…" : (ans || greet)}</p>
         <div className="grid" style={{ gap: 6 }}>{list.map(([q, a]) => <button key={q} className="chip" style={{ textAlign: "left" }} onClick={() => ask(a)}>{q}</button>)}</div>
       </div>}
-      <button onClick={() => setOpen(o => !o)} aria-label="Luna" style={{ marginLeft: "auto", display: "grid", placeItems: "center", width: 56, height: 56, borderRadius: "50%", overflow: "hidden", background: "#000", boxShadow: "0 8px 24px rgba(0,0,0,.45)", padding: 0 }}>
-        <img src={lunaReal} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+      <button onClick={() => setOpen(o => !o)} aria-label="Luna" style={{ marginLeft: "auto", display: "grid", placeItems: "center", width: 56, height: 56, borderRadius: "50%", background: "#000", boxShadow: "0 8px 24px rgba(0,0,0,.45)", padding: 0 }}>
+        <Moon size={28} color="#e8a33d" fill="#e8a33d" />
       </button>
     </div>
   );

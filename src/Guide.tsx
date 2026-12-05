@@ -41,8 +41,8 @@ export function Footer() {
         <div className="logo" style={{ marginBottom: 10 }}><i>M</i>Moon Wellness Club</div>
         <div className="muted" style={{ fontSize: 14, marginBottom: 30 }}>No es solo entrenar. Es pertenecer a algo diferente.</div>
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 28 }}>
-          {col("El club", [["Membresías", "/#membresias"], ["Rutinas", "/#rutinas"], ["Fases de Luna", "/#fases"], ["Contacto", "/#contacto"]])}
-          {col("La app", [["Ver todas las funcionalidades", "/funcionalidades"], ["Cómo empezar hoy", "/empezar"], ["Iniciar sesión", "/login"]])}
+          {col("Plataforma", [["Precios", "/#precios"], ["Para quién es", "/#paraquien"], ["Nosotros", "/#nosotros"]])}
+          {col("Funcionalidades", [["Ver todas", "/funcionalidades"], ["Nutrición", "/#nutricion"], ["Librería de ejercicios animados", "/#funciones"], ["Fotos de progreso", "/#funciones"], ["¿Quieres entrenar en Moon?", "/form"]])}
           {col("Contacto", [["Instagram @moonwellnessclub.ags", "https://www.instagram.com/moonwellnessclub.ags/"], ["designmediamwc@gmail.com", "mailto:designmediamwc@gmail.com"], ["Ver en el mapa", "https://maps.app.goo.gl/43zRnn5AQNuavpQa7"]])}
         </div>
         <div className="muted" style={{ fontSize: 12, marginTop: 36 }}>© 2026 Moon Wellness Club · San Telmo Town Center, Aguascalientes</div>
