@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useStore, set, uid, money, MUSCLES, BODY, EQUIP, type Nutrition } from "./store";
+import { useStore, set, uid, money, MUSCLES, BODY, EQUIP, syncNutrition, type Nutrition } from "./store";
 import { volume } from "./util";
 
 const PRESETS: Record<string, [number, number, number]> = { Personalizada: [30, 45, 25], "Definición": [35, 40, 25], "Mantenimiento": [30, 45, 25], "Volumen": [25, 55, 20], "Alta en proteína": [40, 35, 25] };
@@ -20,7 +20,9 @@ export function Planner() {
   const save = () => {
     const base = s.diets[cid] || s.nutrition;
     const d: Nutrition = { ...base, kcal, prot: g[0], carbs: g[1], fat: g[2] };
-    set(st => ({ diets: { ...st.diets, [cid]: d }, plan: { ...st.plan, [cid]: { from: new Date(from).toISOString(), to: new Date(to).toISOString() } } }));
+    const validity = { from: new Date(from).toISOString(), to: new Date(to).toISOString() };
+    set(st => ({ diets: { ...st.diets, [cid]: d }, plan: { ...st.plan, [cid]: validity } }));
+    syncNutrition(cid, d, validity);
     setMsg("Plan guardado y asignado a " + (s.clients.find(c => c.id === cid)?.name || ""));
   };
   const deg = [pc[0] * 3.6, (pc[0] + pc[1]) * 3.6];

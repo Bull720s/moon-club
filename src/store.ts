@@ -1,4 +1,32 @@
 import { useSyncExternalStore } from "react";
+import { ENV_CHECKIN_CODE, isFirebaseMode } from "./lib/firebase";
+import {
+  DEFAULT_MOON_REWARDS,
+  getLunaPhase,
+  POINTS_PER_VISIT,
+  type MoonMemberDoc,
+  type MoonReward,
+  type MoonVisitDoc,
+} from "./services/moonSchema";
+import {
+  fetchHydratedWorkspace,
+  firebaseSignIn,
+  firebaseSignOut,
+  firebaseSignUp,
+  normalizeCode,
+  registerCheckInFirestore,
+  saveClubCheckinCode,
+  saveDraftDoc,
+  saveFoodLogDoc,
+  saveMemberProfile,
+  saveNutritionPlanDoc,
+  saveRoutineDoc,
+  saveSessionDoc,
+  subscribeFirebaseAuth,
+  type CheckInResult,
+  type HydratedMoonData,
+} from "./services/moonBackend";
+import { dayKey } from "./util";
 
 export type Ex = { id: string; n: string; bp: string; eq: string; tg: string; sec: string[]; es: string[]; en: string[]; imgs: string[] };
 export const IMG = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
@@ -67,6 +95,9 @@ export type State = {
   resources: Resource[]; exVideos: Record<string, string>; metrics: Record<string, Metric[]>; templates: Routine[];
   users: User[]; session: string | null; history: Record<string, Sess[]>; drafts: Record<string, Draft>;
   sub: string | null;
+  visits: Record<string, MoonVisitDoc[]>;
+  rewards: MoonReward[];
+  checkinCode: string;
 };
 
 export const hashPw = (s: string) => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return String(h); };
@@ -106,7 +137,23 @@ const DIET2800: Nutrition = { kcal: 2800, prot: 190, carbs: 330, fat: 80, water:
   { name: "Antes de dormir", time: "10:30 PM", kcal: 150, items: [], recipes: [{ name: "Proteína con almendras", kcal: 150, p: 26, c: 4, f: 6, photo: PHOTOS.food3, ingredients: [{ n: "Proteína en polvo", q: "1 scoop" }, { n: "Almendras", q: "20 g" }] }] },
 ] };
 
-const seed = (): State => ({
+const DEMO_CHECKIN_CODE = "MOON";
+function genDemoVisits(hist: Sess[]): MoonVisitDoc[] {
+  return hist.map((h, i) => ({
+    id: `v-demo-${i}`,
+    uid: "u-mariana",
+    memberName: "Mariana G.",
+    date: h.date,
+    dateKey: dayKey(h.date),
+    pointsAwarded: POINTS_PER_VISIT,
+    source: "demo",
+    createdAt: h.date,
+  }));
+}
+
+const seed = (): State => {
+  const demoHist = genHistory();
+  return {
   brand: { name: "Moon Wellness Club", color: "#e8a33d", coach: "Equipo Moon", bio: "Moon Wellness Club en San Telmo Town Center. Music, Gym & Design. Datos de ejemplo: se ajustan en Personalizar app." },
   clients: [
     { id: "c1", name: "Mariana G.", email: "mariana@demo.com", plan: "Mensual", status: "activo", goal: "Constancia: 3 días por semana", joined: iso(33), routineId: "r1" },
@@ -136,21 +183,157 @@ const seed = (): State => ({
   foodLog: {}, customEx: [], ideas: [{ id: "i1", text: "Poder duplicar un día de la rutina con un toque", votes: 7, kind: "idea", status: "abierta" }, { id: "i2", text: "El temporizador se reinicia al cambiar de pantalla", votes: 2, kind: "error", status: "resuelta" }], notes: { c1: "Prefiere entrenar en la mañana." }, ann: [{ id: "a1", text: "Esta semana vamos por constancia: 3 días. Revisa tu rutina.", ts: iso(1), push: true }], prefs: {}, lib: { enabled: true, slug: "moon" }, plan: { c1: { from: iso(3), to: iso(-27) } },
   resources: [{ id: "rs0", title: "Bienvenido y cómo empezar", cat: "Primeros pasos", type: "text", desc: "Descarga la app, inicia sesión con tu correo y abre tu rutina del día. Registra tu peso y repeticiones en cada serie.", cover: PHOTOS.gym4 }, { id: "rs1", title: "Guía de hidratación y suplementos", cat: "Alimentación", type: "text", desc: "Toma 3.5 L de agua al día. Creatina 5 g diarios. Proteína para completar la meta diaria.", cover: PHOTOS.food2 }, { id: "rs2", title: "Cómo calcular tu RIR", cat: "Entrenamiento", type: "text", desc: "RIR son las repeticiones que te quedan en reserva. RIR 2 significa que podrías hacer 2 repeticiones más antes del fallo.", cover: PHOTOS.gym9 }, { id: "rs3", title: "Técnica de sentadilla (ejemplo, enlace)", cat: "Entrenamiento", type: "link", url: "https://www.youtube.com/results?search_query=tecnica+sentadilla", cover: PHOTOS.gym10 }, { id: "rs4", title: "Post workout (receta)", cat: "Alimentación", type: "text", desc: "Yogurt griego, fruta, avena y miel. Aprox. 380 kcal y 30 g de proteína.", cover: PHOTOS.yogurt }],
   exVideos: {}, metrics: { "u-mariana": [{ id: "m1", date: iso(21), vals: { peso: "78.5", brazo: "37", pecho: "102", cintura: "84", muslo: "59" } }, { id: "m2", date: iso(7), vals: { peso: "79.8", brazo: "37.8", pecho: "103", cintura: "84", muslo: "60" } }] }, templates: [],
-  session: null, history: { "u-mariana": genHistory() }, drafts: {}, sub: null,
-});
+  session: null, history: { "u-mariana": demoHist }, drafts: {}, sub: null,
+  visits: { "u-mariana": genDemoVisits(demoHist) },
+  rewards: DEFAULT_MOON_REWARDS,
+  checkinCode: ENV_CHECKIN_CODE || DEMO_CHECKIN_CODE,
+  };
+};
+
+const emptyFirebaseState = (): State => {
+  const base = seed();
+  return {
+    ...base,
+    clients: [],
+    users: [],
+    session: null,
+    history: {},
+    drafts: {},
+    visits: {},
+    foodLog: {},
+    diets: {},
+    metrics: {},
+    checkinCode: ENV_CHECKIN_CODE,
+  };
+};
 
 const KEY = "moon-v2";
-let state: State = (() => { try { const s = localStorage.getItem(KEY); if (s) return { ...seed(), ...JSON.parse(s) }; } catch { /* ignore */ } return seed(); })();
+let state: State = (() => {
+  if (isFirebaseMode) return emptyFirebaseState();
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) {
+      const parsed = JSON.parse(s) as Partial<State>;
+      const base = seed();
+      return {
+        ...base,
+        ...parsed,
+        visits: parsed.visits || base.visits,
+        rewards: parsed.rewards?.length ? parsed.rewards : base.rewards,
+        checkinCode: typeof parsed.checkinCode === "string" ? parsed.checkinCode : base.checkinCode,
+      };
+    }
+  } catch { /* ignore */ }
+  return seed();
+})();
 const subs = new Set<() => void>();
 export const getState = () => state;
 export function set(fn: (s: State) => Partial<State>) {
   state = { ...state, ...fn(state) };
-  localStorage.setItem(KEY, JSON.stringify(state));
+  if (!isFirebaseMode) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+  }
   subs.forEach(f => f());
 }
-export function resetDemo() { localStorage.removeItem(KEY); state = seed(); subs.forEach(f => f()); }
+export function resetDemo() {
+  if (isFirebaseMode) return;
+  localStorage.removeItem(KEY);
+  state = seed();
+  subs.forEach(f => f());
+}
 const subStore = (l: () => void) => { subs.add(l); return () => { subs.delete(l); }; };
 export function useStore() { return useSyncExternalStore(subStore, getState); }
+
+let authReadyState = !isFirebaseMode;
+const authSubs = new Set<() => void>();
+const setAuthReady = (v: boolean) => {
+  if (authReadyState === v) return;
+  authReadyState = v;
+  authSubs.forEach(f => f());
+};
+export function useAuthReady() {
+  return useSyncExternalStore(
+    l => { authSubs.add(l); return () => { authSubs.delete(l); }; },
+    () => authReadyState
+  );
+}
+
+function memberToUser(m: MoonMemberDoc): User {
+  return {
+    id: m.uid,
+    name: m.name,
+    email: m.email,
+    hash: "",
+    role: m.role === "client" ? "client" : "coach",
+    clientId: m.role === "client" ? m.uid : undefined,
+  };
+}
+
+function memberToClient(m: MoonMemberDoc): Client {
+  return {
+    id: m.uid,
+    name: m.name,
+    email: m.email,
+    plan: m.plan || "Mensual",
+    status: m.status || "activo",
+    goal: m.goal || "Por definir con tu coach",
+    joined: m.joinedAt || new Date().toISOString(),
+    routineId: m.routineId || "r1",
+  };
+}
+
+function applyHydratedData(data: HydratedMoonData) {
+  const users = data.members.map(memberToUser);
+  const clients = data.members.filter(m => m.role === "client").map(memberToClient);
+  set(st => {
+    const nextDrafts = { ...st.drafts };
+    if (data.draft) nextDrafts[data.member.uid] = data.draft;
+    else delete nextDrafts[data.member.uid];
+    const nextDiets = { ...st.diets };
+    if (data.nutritionPlan && data.member.role === "client") {
+      nextDiets[data.member.uid] = data.nutritionPlan;
+    }
+    return {
+      users,
+      clients,
+      session: data.member.uid,
+      routines: data.routines.length > 0 ? data.routines : st.routines,
+      history: { ...st.history, ...data.sessionsByUser },
+      drafts: nextDrafts,
+      visits: { ...st.visits, [data.member.uid]: data.visits },
+      nutrition: data.nutritionPlan || st.nutrition,
+      diets: nextDiets,
+      foodLog: { ...st.foodLog, [data.member.uid]: data.foodLogs },
+      rewards: data.rewards.length > 0 ? data.rewards : st.rewards,
+      checkinCode: data.checkinCode,
+    };
+  });
+}
+
+let backendInitialized = false;
+export function initBackend() {
+  if (backendInitialized || !isFirebaseMode) return;
+  backendInitialized = true;
+  subscribeFirebaseAuth(async (member) => {
+    if (!member) {
+      set(() => ({ session: null }));
+      setAuthReady(true);
+      return;
+    }
+    try {
+      const data = await fetchHydratedWorkspace(member);
+      applyHydratedData(data);
+    } catch (err) {
+      console.warn("[store] Error hidratando datos de Firestore:", err);
+      set(st => ({
+        users: st.users.some(u => u.id === member.uid) ? st.users : [...st.users, memberToUser(member)],
+        session: member.uid,
+      }));
+    } finally {
+      setAuthReady(true);
+    }
+  });
+}
 export const uid = () => Math.random().toString(36).slice(2, 9);
 // maximumFractionDigits: sin él, 1641.6667 se mostraba como "1,641.667".
 export const money = (n: number) => "$" + n.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MXN";
@@ -172,6 +355,166 @@ export function login(email: string, pw: string): string | null {
 }
 export const METRICS = [["peso", "Peso corporal", "kg"], ["brazo", "Brazo contraído", "cm"], ["pecho", "Pecho", "cm"], ["cintura", "Cintura", "cm"], ["cadera", "Cadera", "cm"], ["muslo", "Muslo", "cm"]] as const;
 export const logout = () => set(() => ({ session: null }));
+
+export async function loginAsync(
+  email: string,
+  pw: string
+): Promise<{ error: string | null; role: "client" | "coach" }> {
+  if (!isFirebaseMode) {
+    const err = login(email, pw);
+    if (err) return { error: err, role: "client" };
+    const u = state.users.find(x => x.id === state.session);
+    return { error: null, role: u?.role || "client" };
+  }
+  const res = await firebaseSignIn(email, pw);
+  if (res.error || !res.member) {
+    return { error: res.error || "Correo o contraseña incorrectos.", role: "client" };
+  }
+  const data = await fetchHydratedWorkspace(res.member);
+  applyHydratedData(data);
+  setAuthReady(true);
+  return { error: null, role: res.member.role === "client" ? "client" : "coach" };
+}
+
+export async function registerAsync(
+  name: string,
+  email: string,
+  pw: string,
+  role: "client" | "coach"
+): Promise<{ error: string | null; role: "client" | "coach" }> {
+  if (!isFirebaseMode) {
+    const err = register(name, email, pw, role);
+    if (err) return { error: err, role: "client" };
+    const u = state.users.find(x => x.id === state.session);
+    return { error: null, role: u?.role || "client" };
+  }
+  const res = await firebaseSignUp(name, email, pw, role);
+  if (res.error || !res.member) {
+    return { error: res.error || "No se pudo crear la cuenta.", role: "client" };
+  }
+  const data = await fetchHydratedWorkspace(res.member);
+  applyHydratedData(data);
+  setAuthReady(true);
+  return { error: null, role: res.member.role === "client" ? "client" : "coach" };
+}
+
+export async function logoutAsync(): Promise<void> {
+  if (isFirebaseMode) {
+    await firebaseSignOut();
+  }
+  logout();
+}
+
+export async function registerVisit(userId: string, inputCode: string): Promise<CheckInResult> {
+  const user = state.users.find(u => u.id === userId);
+  const currentVisits = state.visits[userId] || [];
+
+  if (isFirebaseMode) {
+    const res = await registerCheckInFirestore(
+      userId,
+      user?.name || "Socio Moon",
+      inputCode,
+      currentVisits.length
+    );
+    if (res.ok && res.visit) {
+      set(st => ({
+        visits: { ...st.visits, [userId]: [res.visit!, ...(st.visits[userId] || [])] },
+      }));
+    }
+    return res;
+  }
+
+  const cleanInput = normalizeCode(inputCode);
+  if (!cleanInput) {
+    return { ok: false, error: "Escribe el código de recepción." };
+  }
+  const expected = normalizeCode(state.checkinCode || DEMO_CHECKIN_CODE);
+  if (!expected) {
+    return { ok: false, error: "El código de recepción aún está pendiente de confirmar con Moon." };
+  }
+  if (cleanInput !== expected) {
+    return { ok: false, error: "Código incorrecto. Pide el código del día en recepción." };
+  }
+
+  const now = new Date();
+  const todayKey = dayKey(now);
+  if (currentVisits.some(v => v.dateKey === todayKey)) {
+    return { ok: false, error: "Ya registraste tu visita de hoy." };
+  }
+
+  const visit: MoonVisitDoc = {
+    id: `${userId}_${todayKey}`,
+    uid: userId,
+    memberName: user?.name || "Socio Moon",
+    date: now.toISOString(),
+    dateKey: todayKey,
+    pointsAwarded: POINTS_PER_VISIT,
+    codeUsed: cleanInput,
+    source: "reception_code",
+    createdAt: now.toISOString(),
+  };
+  const nextCount = currentVisits.length + 1;
+  const phase = getLunaPhase(nextCount);
+  set(st => ({
+    visits: { ...st.visits, [userId]: [visit, ...(st.visits[userId] || [])] },
+  }));
+  return {
+    ok: true,
+    visit,
+    visitsCount: nextCount,
+    points: phase.points,
+    lunaPhase: phase.phase.n,
+  };
+}
+
+export function setCheckinCode(code: string) {
+  set(() => ({ checkinCode: code }));
+  if (isFirebaseMode) {
+    void saveClubCheckinCode(code, me(state)?.id);
+  }
+}
+
+export function syncWorkoutSession(userId: string, sess: Sess, routineId?: string) {
+  if (!isFirebaseMode) return;
+  void saveSessionDoc(userId, sess, routineId);
+  void saveDraftDoc(userId, null);
+}
+
+export function syncWorkoutDraft(userId: string, draft: Draft | null) {
+  if (!isFirebaseMode) return;
+  void saveDraftDoc(userId, draft);
+}
+
+export function syncFoodLog(userId: string, dateKey: string, foodDay: FoodDay) {
+  if (!isFirebaseMode) return;
+  void saveFoodLogDoc(userId, dateKey, foodDay);
+}
+
+export function syncRoutine(routine: Routine) {
+  if (!isFirebaseMode) return;
+  void saveRoutineDoc(routine, me(state)?.id);
+}
+
+export function syncClientProfile(client: Client) {
+  if (!isFirebaseMode) return;
+  void saveMemberProfile({
+    uid: client.id,
+    name: client.name,
+    email: client.email,
+    plan: client.plan,
+    status: client.status,
+    goal: client.goal,
+    routineId: client.routineId,
+  });
+}
+
+export function syncNutrition(targetId: string, nutrition: Nutrition, validity?: { from?: string; to?: string }) {
+  if (!isFirebaseMode) return;
+  void saveNutritionPlanDoc(targetId, nutrition, validity);
+}
+
+export { isFirebaseMode };
+
 export function lastRow(s: State, userId: string, exId: string, idx: number): SetRow | undefined {
   for (const h of s.history[userId] || []) { const r = h.sets[exId]; if (r && r[idx]) return r[idx]; }
   return undefined;

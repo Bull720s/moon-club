@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { login, register, getState } from "./store";
+import { login, loginAsync, registerAsync, isFirebaseMode } from "./store";
 import logoFull from "../img/logo-full.png";
 
 export default function Auth() {
@@ -9,14 +9,23 @@ export default function Auth() {
   const [role, setRole] = useState<"client" | "coach">("client");
   const [f, setF] = useState({ name: "", email: "", pw: "" });
   const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const go = (r: "client" | "coach") => nav(r === "coach" ? "/coach" : "/app");
-  const submit = () => {
+  const submit = async () => {
+    if (busy) return;
     if (!f.email.trim() || !f.pw) return setErr("Escribe tu correo y tu contraseña.");
     if (mode === "up" && !f.name.trim()) return setErr("Escribe tu nombre.");
-    const e = mode === "in" ? login(f.email, f.pw) : register(f.name, f.email, f.pw, role);
-    if (e) return setErr(e);
-    const u = getState().users.find(x => x.id === getState().session);
-    go(u?.role || "client");
+    setErr(null);
+    setBusy(true);
+    try {
+      const res = mode === "in"
+        ? await loginAsync(f.email, f.pw)
+        : await registerAsync(f.name, f.email, f.pw, role);
+      if (res.error) return setErr(res.error);
+      go(res.role);
+    } finally {
+      setBusy(false);
+    }
   };
   const demo = (email: string, r: "client" | "coach") => { const e = login(email, "demo1234"); if (e) return setErr(e); go(r); };
   return (
@@ -30,17 +39,19 @@ export default function Auth() {
           <div className="row">{(["client", "coach"] as const).map(r => <button key={r} className={"chip sp" + (role === r ? " on" : "")} onClick={() => setRole(r)} style={{ padding: 14, textAlign: "center", fontSize: 15 }}>{r === "client" ? "Soy cliente" : "Soy coach"}</button>)}</div>
           <input className="input lg" placeholder="Nombre" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></>}
         <input className="input lg" placeholder="Correo" type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} />
-        <input className="input lg" placeholder="Contraseña" type="password" value={f.pw} onChange={e => setF({ ...f, pw: e.target.value })} onKeyDown={e => e.key === "Enter" && submit()} />
+        <input className="input lg" placeholder="Contraseña" type="password" value={f.pw} onChange={e => setF({ ...f, pw: e.target.value })} onKeyDown={e => e.key === "Enter" && void submit()} />
         {err && <div style={{ color: "var(--red)", fontSize: 14 }}>{err}</div>}
-        <button className="btn lg" onClick={submit}>{mode === "in" ? "Entrar" : "Crear mi cuenta"}</button>
+        <button className="btn lg" disabled={busy} onClick={() => void submit()}>{busy ? (mode === "in" ? "Entrando..." : "Creando cuenta...") : (mode === "in" ? "Entrar" : "Crear mi cuenta")}</button>
       </div>
-      <div className="muted" style={{ fontSize: 13, margin: "22px 0 10px", textAlign: "center" }}>Cuentas de ejemplo para probar</div>
-      <div className="grid">
-        <button className="btn ghost" onClick={() => demo("mariana@demo.com", "client")}>Socia: Mariana G. (5 días, 2800 kcal)</button>
-        <button className="btn ghost" onClick={() => demo("equipo@moon.demo", "coach")}>Coach: Equipo Moon</button>
-        <button className="btn ghost" onClick={() => demo("alex@moon.demo", "coach")}>Admin: Alex R. (Recepcionista)</button>
-      </div>
-      <p className="muted" style={{ fontSize: 11, marginTop: 16, textAlign: "center", lineHeight: 1.5 }}>Las cuentas se guardan solo en este dispositivo hasta conectar Supabase. No uses una contraseña que ya uses en otro lado.</p>
+      {!isFirebaseMode && <>
+        <div className="muted" style={{ fontSize: 13, margin: "22px 0 10px", textAlign: "center" }}>Cuentas de ejemplo para probar</div>
+        <div className="grid">
+          <button className="btn ghost" onClick={() => demo("mariana@demo.com", "client")}>Socia: Mariana G. (5 días, 2800 kcal)</button>
+          <button className="btn ghost" onClick={() => demo("equipo@moon.demo", "coach")}>Coach: Equipo Moon</button>
+          <button className="btn ghost" onClick={() => demo("alex@moon.demo", "coach")}>Admin: Alex R. (Recepcionista)</button>
+        </div>
+      </>}
+      <p className="muted" style={{ fontSize: 11, marginTop: 16, textAlign: "center", lineHeight: 1.5 }}>{isFirebaseMode ? "Tu cuenta y tu progreso se guardan de forma segura con Firebase." : "Modo demo: las cuentas se guardan solo en este dispositivo hasta conectar Firebase. No uses una contraseña que ya uses en otro lado."}</p>
     </div></div>
   );
 }

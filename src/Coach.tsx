@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { nameEs } from "./entrenoData";
-import { Link, NavLink, Route, Routes, useNavigate } from "react-router-dom";
+import { Link, Navigate, NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Users, ClipboardList, Dumbbell, Apple, CreditCard, MessageCircle, UserPlus, Palette, Plus, Trash2, Search, Copy, BookOpen, Upload, Bell, Activity as ActIcon, HelpCircle } from "lucide-react";
-import { useStore, set, useEx, MUSCLES, BODY, uid, money, resetDemo, type Day, type Routine } from "./store";
+import { useStore, useAuthReady, set, useEx, MUSCLES, BODY, uid, money, resetDemo, isFirebaseMode, me, setCheckinCode, syncRoutine, syncClientProfile, syncNutrition, type Day, type Routine } from "./store";
 import ExImg from "./ExImg";
 import { ExPlayer } from "./Stats";
 import { putBlob, delBlob, clearBlobs } from "./blobs";
@@ -14,12 +14,19 @@ const NAV = [["", LayoutDashboard, "Inicio"], ["clientes", Users, "Clientes"], [
 
 export default function Coach() {
   const s = useStore();
+  const authReady = useAuthReady();
   const nav = useNavigate();
+  const currentUser = me(s);
   // "Ver app del cliente" entra como la socia demo: si solo se navega a /app,
   // la app ve una sesión de equipo y rebota a la landing.
-  const openClientApp = () => { login("mariana@demo.com", "demo1234"); nav("/app"); };
+  const openClientApp = () => {
+    if (!isFirebaseMode) login("mariana@demo.com", "demo1234");
+    nav("/app");
+  };
   const [resetArm, setResetArm] = useState(false);
   const [resetMsg, setResetMsg] = useState<string | null>(null);
+  if (!authReady) return <div className="shell"><div className="muted">Cargando...</div></div>;
+  if (isFirebaseMode && (!currentUser || currentUser.role !== "coach")) return <Navigate to="/login" replace />;
   // "Restaurar demo": antes pedía confirm() nativo del navegador. En
   // navegadores automatizados/headless ese diálogo se auto-descarta
   // (devuelve false) y el reset nunca corría: ni aviso, ni limpieza.
@@ -41,7 +48,7 @@ export default function Coach() {
         {NAV.map(([p, I, l]) => <NavLink key={p} to={"/coach/" + p} end={p === ""} className={({ isActive }) => (isActive ? "on" : "")}><I size={18} />{l}</NavLink>)}
         <div className="sp" />
         <button className="btn sm dark" onClick={openClientApp}>Ver app del cliente</button>
-        <button className="muted" style={{ fontSize: 12, marginTop: 8, ...(resetArm ? { color: "#e8a33d", fontWeight: 700 } : {}) }} onClick={() => { if (!resetArm) { setResetArm(true); return; } setResetArm(false); void doReset(); }}>{resetArm ? "Toca de nuevo para confirmar" : "Restaurar demo"}</button>
+        {!isFirebaseMode && <button className="muted" style={{ fontSize: 12, marginTop: 8, ...(resetArm ? { color: "#e8a33d", fontWeight: 700 } : {}) }} onClick={() => { if (!resetArm) { setResetArm(true); return; } setResetArm(false); void doReset(); }}>{resetArm ? "Toca de nuevo para confirmar" : "Restaurar demo"}</button>}
         {resetMsg && <div style={{ fontSize: 12, marginTop: 6, color: "#55d488" }}>{resetMsg}</div>}
       </aside>
       <main className="main">
@@ -72,7 +79,7 @@ function Clients() {
   return <div><div className="row"><h1 className="sp">Clientes</h1><button className="btn sm" onClick={() => setM(true)}><Plus size={16} />Nuevo cliente</button></div>
     <div className="card" style={{ marginTop: 14, overflow: "auto" }}><table className="tbl"><thead><tr><th>Nombre</th><th>Objetivo</th><th>Plan</th><th>Rutina</th><th>Estado</th><th /></tr></thead><tbody>
       {s.clients.map(c => <tr key={c.id}><td><b>{c.name}</b><div className="muted" style={{ fontSize: 12 }}>{c.email}</div></td><td>{c.goal}</td><td>{c.plan}</td>
-        <td><select className="input" style={{ padding: 6 }} value={c.routineId} onChange={e => set(st => ({ clients: st.clients.map(x => x.id === c.id ? { ...x, routineId: e.target.value } : x) }))}>{s.routines.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></td>
+        <td><select className="input" style={{ padding: 6 }} value={c.routineId} onChange={e => { const updated = { ...c, routineId: e.target.value }; set(st => ({ clients: st.clients.map(x => x.id === c.id ? updated : x) })); syncClientProfile(updated); }}>{s.routines.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></td>
         <td><span className={"tag" + (c.status === "vencido" ? " r" : "")}>{c.status}</span></td><td style={{ whiteSpace: "nowrap" }}><button className="tag" onClick={() => setVw(c.id)}>Entrenos</button> {c.status !== "activo" && <a className="tag r" target="_blank" rel="noreferrer" href={"https://wa.me/?text=" + encodeURIComponent("Hola " + c.name.split(" ")[0] + ", te recuerdo que tu suscripción (" + c.plan + ") está pendiente de pago. Aquí puedes pagarla: " + location.origin + "/pay")}><Bell size={12} /> Recordar pago</a>} <button onClick={() => set(st => ({ clients: st.clients.filter(x => x.id !== c.id) }))}><Trash2 size={16} /></button></td></tr>)}</tbody></table></div>
     {vw && <ClientLog clientId={vw} onClose={() => setVw(null)} />}
     {m && <div className="modal" onClick={() => setM(false)}><div className="card" onClick={e => e.stopPropagation()}><h2 style={{ marginBottom: 12 }}>Nuevo cliente</h2><div className="grid">
@@ -86,13 +93,17 @@ function Routines() {
   const s = useStore(); const exs = useEx();
   const [ri, setRi] = useState(0); const [di, setDi] = useState(0); const [pick, setPick] = useState(false); const [q, setQ] = useState("");
   const r = s.routines[ri]; const day = r?.days[di];
-  const upd = (fn: (r: Routine) => Routine) => set(st => ({ routines: st.routines.map((x, i) => (i === ri ? fn(x) : x)) }));
+  const upd = (fn: (r: Routine) => Routine) => set(st => {
+    const routines = st.routines.map((x, i) => (i === ri ? fn(x) : x));
+    if (routines[ri]) syncRoutine(routines[ri]);
+    return { routines };
+  });
   const updDay = (fn: (d: Day) => Day) => upd(r => ({ ...r, days: r.days.map((d, i) => (i === di ? fn(d) : d)) }));
   const found = useMemo(() => exs.filter(e => (e.n + " " + nameEs(e.id, "")).toLowerCase().includes(q.toLowerCase())).slice(0, 30), [exs, q]);
   return <div><div className="row"><h1 className="sp">Rutinas</h1>
     <select className="input" style={{ width: 220 }} value={ri} onChange={e => { setRi(+e.target.value); setDi(0); }}>{s.routines.map((x, i) => <option key={x.id} value={i}>{x.name}</option>)}</select>
-    <button className="btn sm" onClick={() => { set(st => ({ routines: [...st.routines, { id: uid(), name: "Nueva rutina", goal: "", days: [{ name: "Día 1", exercises: [] }] }] })); setRi(s.routines.length); setDi(0); }}><Plus size={16} />Nueva</button>
-    <button className="btn sm ghost" onClick={() => { const cp = JSON.parse(JSON.stringify(r)); cp.id = uid(); cp.name += " (copia)"; set(st => ({ routines: [...st.routines, cp] })); setRi(s.routines.length); }}>Duplicar</button>
+    <button className="btn sm" onClick={() => { const nr: Routine = { id: uid(), name: "Nueva rutina", goal: "", days: [{ name: "Día 1", exercises: [] }] }; set(st => ({ routines: [...st.routines, nr] })); syncRoutine(nr); setRi(s.routines.length); setDi(0); }}><Plus size={16} />Nueva</button>
+    <button className="btn sm ghost" onClick={() => { const cp = JSON.parse(JSON.stringify(r)) as Routine; cp.id = uid(); cp.name += " (copia)"; set(st => ({ routines: [...st.routines, cp] })); syncRoutine(cp); setRi(s.routines.length); }}>Duplicar</button>
     <button className="btn sm ghost" onClick={() => { const cp = JSON.parse(JSON.stringify(r)); cp.id = uid(); set(st => ({ templates: [...st.templates, cp] })); }}>Guardar plantilla</button>
     {s.templates.length > 0 && <select className="input" style={{ width: 190 }} value="" onChange={e => { const tp = s.templates.find(x => x.id === e.target.value); if (!tp) return; const cp = JSON.parse(JSON.stringify(tp)); cp.id = uid(); set(st => ({ routines: [...st.routines, cp] })); setRi(s.routines.length); }}><option value="">Usar plantilla...</option>{s.templates.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}</div>
     {r && <>
@@ -126,7 +137,7 @@ function Library() {
 
 function Nutrition() {
   const s = useStore(); const n = s.nutrition;
-  const up = (p: Partial<typeof n>) => set(st => ({ nutrition: { ...st.nutrition, ...p } }));
+  const up = (p: Partial<typeof n>) => { const next = { ...n, ...p }; set(() => ({ nutrition: next })); syncNutrition("default", next); };
   return <div><h1>Plan nutricional</h1><p className="muted" style={{ marginBottom: 14 }}>Por macros. Lo que edites aparece en la app del cliente.</p>
     <div className="grid g3">{([["kcal", "Calorías"], ["prot", "Proteína (g)"], ["carbs", "Carbs (g)"], ["fat", "Grasas (g)"]] as const).map(([k, l]) => <label key={k} className="card"><span className="muted" style={{ fontSize: 13 }}>{l}</span><input className="input" type="number" value={n[k]} onChange={e => up({ [k]: +e.target.value })} /></label>)}</div>
     <div className="card" style={{ marginTop: 14 }}><b>Hidratación</b><input className="input" style={{ marginTop: 8 }} value={n.water} onChange={e => up({ water: e.target.value })} /></div>
@@ -170,6 +181,7 @@ function Brand() {
   const up = (p: Partial<typeof b>) => set(st => ({ brand: { ...st.brand, ...p } }));
   return <div><h1>Personalizar app</h1><p className="muted" style={{ marginBottom: 14 }}>Nombre, color y datos del entrenador que ven tus clientes.</p>
     <div className="card grid" style={{ maxWidth: 520 }}><label>Nombre de la app<input className="input" value={b.name} onChange={e => up({ name: e.target.value })} /></label><label>Entrenador<input className="input" value={b.coach} onChange={e => up({ coach: e.target.value })} /></label><label>Descripción<textarea className="input" rows={3} value={b.bio} onChange={e => up({ bio: e.target.value })} /></label>
+      <label>Código de recepción (check-in)<input className="input" placeholder="Pendiente de confirmar con Moon" value={s.checkinCode} onChange={e => setCheckinCode(e.target.value)} /><div className="muted" style={{ fontSize: 12, marginTop: 4 }}>Los socios ingresan este código en Logros para registrar su visita (+10 puntos).</div></label>
       <label>Colores<div className="row" style={{ flexWrap: "wrap" }}>{["#e8a33d", "#dec28f", "#00e676", "#22d3ee", "#4b8bef", "#8b5cf6", "#ec4899", "#ef4b6c", "#f97316", "#f2b632", "#161d2b"].map(x => <button key={x} aria-label={x} onClick={() => { up({ color: x }); document.documentElement.style.setProperty("--lime", x); }} style={{ width: 34, height: 34, borderRadius: 10, background: x, outline: b.color === x ? "3px solid var(--ink)" : "none" }} />)}</div></label><label>Color personalizado<div className="row"><input type="color" value={b.color} onChange={e => { up({ color: e.target.value }); document.documentElement.style.setProperty("--lime", e.target.value); }} /><span className="muted">{b.color}</span></div></label></div></div>;
 }
 
