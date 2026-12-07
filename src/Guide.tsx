@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import logoFull from "../img/logo-full.png";
 
 type Prompt = Event & { prompt: () => Promise<void> };
 
@@ -17,7 +18,7 @@ export default function Guide() {
   useEffect(() => { const h = (e: Event) => { e.preventDefault(); setEv(e as Prompt); }; window.addEventListener("beforeinstallprompt", h); return () => window.removeEventListener("beforeinstallprompt", h); }, []);
   return (
     <div className="shell" style={{ alignItems: "start" }}><div style={{ width: 620, maxWidth: "100%", padding: "20px 4px 60px" }}>
-      <Link to="/" className="logo" style={{ marginBottom: 20 }}><i>M</i>Moon</Link>
+      <Link to="/" className="logo" style={{ marginBottom: 20 }}><img src={logoFull} alt="Moon Wellness Club" style={{ height: 28, display: "block" }} /></Link>
       <h1 className="h1" style={{ fontSize: "clamp(30px,6vw,46px)" }}>Empieza hoy mismo</h1>
       <p className="muted" style={{ margin: "10px 0 22px", lineHeight: 1.6 }}>Así funciona la app de Moon. En 5 minutos tienes tu rutina, tu dieta y tu registro de pesos en el celular.</p>
       <div className="row" style={{ flexWrap: "wrap", marginBottom: 26 }}>
@@ -38,7 +39,7 @@ export function Footer() {
   return (
     <footer style={{ borderTop: "1px solid var(--line)", padding: "50px 20px 30px" }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <div className="logo" style={{ marginBottom: 10 }}><i>M</i>Moon Wellness Club</div>
+        <div className="logo" style={{ marginBottom: 12 }}><img src={logoFull} alt="Moon Wellness Club" style={{ height: 32, display: "block" }} /></div>
         <div className="muted" style={{ fontSize: 14, marginBottom: 30 }}>No es solo entrenar. Es pertenecer a algo diferente.</div>
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 28 }}>
           {col("Plataforma", [["Precios", "/#precios"], ["Para quién es", "/#paraquien"], ["Nosotros", "/#nosotros"]])}

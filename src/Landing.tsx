@@ -5,6 +5,10 @@ import { PHOTOS, money } from "./store";
 import { mondayOf } from "./util";
 import Luna from "./Luna";
 import { Footer } from "./Guide";
+import logoFull from "../img/logo-full.png";
+import logoFases from "../img/logo-fases.png";
+import gymReal from "../img/gym-1.jpg";
+import lunaReal from "../img/luna-real.jpg";
 
 const FEATS = [
   [Dumbbell, "Librería de ejercicios animados", "Más de 800 ejercicios animados, o crea los tuyos de forma ilimitada."],
@@ -38,7 +42,7 @@ export function PhoneHome() {
   const todayMid = new Date(); todayMid.setHours(0, 0, 0, 0);
   return (
     <div className="phone"><div className="notch" /><div style={{ padding: "40px 16px 16px" }}>
-      <div className="row"><div className="logo"><i style={{ width: 30, height: 30 }}>M</i></div><div className="sp" /><Calendar size={16} /><Bell size={16} /></div>
+      <div className="row"><img src={logoFases} alt="Moon" style={{ height: 13, display: "block" }} /><div className="sp" /><Calendar size={16} /><Bell size={16} /></div>
       <div className="days">{["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d, i) => { const dt = new Date(mon); dt.setDate(dt.getDate() + i); const isToday = +dt === +todayMid; const past = +dt < +todayMid; return <div key={d} className={"day" + (past ? " done" : "") + (isToday ? " today" : "")}>{d}<span>{past ? "✓" : dt.getDate()}</span></div>; })}</div>
       <b>Entrenamiento</b>
       <div className="card" style={{ padding: 6, marginTop: 8 }}>
@@ -68,7 +72,7 @@ function PhoneNutri() {
 function PhonePay() {
   return (
     <div className="phone" style={{ background: "var(--card)" }}><div className="notch" /><div style={{ padding: "60px 18px 24px", textAlign: "center" }}>
-      <div className="logo" style={{ justifyContent: "center" }}><i style={{ width: 70, height: 70, borderRadius: 20, fontSize: 30 }}>M</i></div>
+      <div style={{ display: "flex", justifyContent: "center" }}><span style={{ background: "#090909", borderRadius: 14, padding: "10px 14px", display: "inline-block" }}><img src={logoFull} alt="Moon Wellness Club" style={{ height: 34, display: "block" }} /></span></div>
       <p style={{ margin: "16px 0", fontSize: 13 }}>Moon te invita a suscribirte para comenzar</p>
       <div className="muted" style={{ fontSize: 13 }}>Mensual</div><b style={{ fontSize: 26 }}>$850 al mes</b>
       <p className="muted" style={{ fontSize: 11, lineHeight: 1.5 }}>Incluye tu rutina de 5 días, tu plan alimenticio y el seguimiento de tu progreso.</p>
@@ -94,14 +98,15 @@ export default function Landing() {
   return (
     <div>
       <Luna />
-      <nav className="nav"><div className="logo"><i>M</i>Moon</div><div className="sp" /><Link to="/login" className="btn ghost sm">Iniciar sesión</Link><button onClick={() => setMenu(m => !m)} aria-label="menú"><Menu size={22} /></button>
+      <nav className="nav"><Link to="/" className="logo" aria-label="Moon Wellness Club"><img src={logoFull} alt="Moon Wellness Club" style={{ height: 28, display: "block" }} /></Link><div className="sp" /><Link to="/login" className="btn ghost sm">Iniciar sesión</Link><button onClick={() => setMenu(m => !m)} aria-label="menú"><Menu size={22} /></button>
         {menu && <div className="card" style={{ position: "absolute", top: 64, left: 0, right: 0, borderRadius: 24, padding: 22, textAlign: "center", boxShadow: "0 20px 50px rgba(0,0,0,.12)" }}>{[["Cómo empezar hoy", "/empezar"], ["Funcionalidades", "/funcionalidades"], ["Nutrición", "#nutricion"], ["Para quién es", "#paraquien"], ["Cómo empezar", "/empezar"], ["Precios", "#precios"], ["Nosotros", "#nosotros"], ["Recursos", "#recursos"]].map(([t, h]) => <a key={t} href={h} onClick={() => setMenu(false)} style={{ display: "block", padding: "12px 0", fontWeight: 500 }}>{t}</a>)}<Link to="/login" className="btn block" style={{ marginTop: 10 }}>Crear mi cuenta</Link></div>}</nav>
-      <section className="sec hero">
+      <section className="sec hero moon-hero-bg">
         <span className="pill"><Star size={15} fill="#e8a33d" color="#e8a33d" /> Music, Gym &amp; Design | Solo en Moon!</span>
         <h1 className="h1">No es solo entrenar. Es pertenecer a algo diferente.</h1>
         <p className="sub">Tu rutina de 5 días, tu plan alimenticio y tu comunidad, en una sola app. Moon Wellness Club, en San Telmo Town Center, Aguascalientes.</p>
         <div style={{ marginTop: 34 }}><Link to="/login" className="btn">Crear mi cuenta</Link></div>
-        <div style={{ marginTop: 60 }} className="float"><PhoneHome /></div>
+        <div className="moon-club-photo"><img src={gymReal} alt="Interior de Moon Wellness Club en San Telmo Town Center, Aguascalientes" /><div className="cap"><img src={logoFases} alt="Fases de Moon" /><span>San Telmo Town Center · Ags.</span></div></div>
+        <div style={{ marginTop: 48 }} className="float"><PhoneHome /></div>
       </section>
       <section className="sec" id="como" style={{ paddingTop: 20, paddingBottom: 20 }}><h2>Cómo funciona</h2><p className="sub">De cero a tu primer entrenamiento registrado en 5 minutos.</p>
         <div className="feat">{[["1", "Crea tu cuenta", "Como socia o socio de Moon, o como parte del equipo."], ["2", "Instálala en tu celular", "Se agrega a tu pantalla de inicio y funciona sin internet."], ["3", "Anota tus pesos", "Botones grandes por serie, con lo que hiciste la sesión pasada."], ["4", "Mira tu progreso", "Récords, racha semanal, dieta y fotos en un solo lugar."]].map(([n, t, d]) => <div className="card" key={n} style={{ minHeight: 160 }}><div className="ico" style={{ background: "var(--lime)", color: "#171208", fontWeight: 800, borderRadius: "50%" }}>{n}</div><h3 style={{ marginTop: 14 }}>{t}</h3><p className="muted" style={{ lineHeight: 1.55 }}>{d}</p></div>)}</div>
@@ -138,7 +143,7 @@ export default function Landing() {
           <div className="muted" style={{ fontSize: 12, marginTop: 16 }}>Precio de inscripción $500. No contamos con daypass. Beneficios sujetos a políticas y disponibilidad.</div>
         </div>
       </section>
-      <section className="sec"><h2 className="h1" style={{ fontSize: "clamp(26px,4vw,40px)" }}>Moon se adapta a cómo entrenas hoy y crece contigo</h2><p className="sub">Aquí cada detalle importa. Aquí The Fit Matters.</p></section>
+      <section className="sec"><img src={lunaReal} alt="Luna Moon Wellness Club" style={{ width: 96, height: 96, borderRadius: "50%", objectFit: "cover", margin: "0 auto 18px", display: "block", border: "1px solid var(--line)" }} /><h2 className="h1" style={{ fontSize: "clamp(26px,4vw,40px)" }}>Moon se adapta a cómo entrenas hoy y crece contigo</h2><p className="sub">Aquí cada detalle importa. Aquí The Fit Matters.</p></section>
       <section className="sec" style={{ paddingTop: 20 }}><h2>Preguntas frecuentes</h2><div className="faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div></section>
       <section className="sec"><h2 className="h1" style={{ fontSize: "clamp(26px,4vw,40px)" }}>Empieza a entrenar en Moon</h2><div style={{ marginTop: 30 }}><Link to="/login" className="btn">Crear mi cuenta</Link></div>
         <p className="muted" style={{ marginTop: 40, fontSize: 13 }}>Ver la demo: <Link to="/app" style={{ textDecoration: "underline" }}>abrir la app</Link> · {money(850)} Membresía Mensual de ejemplo</p></section>

@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Moon } from "lucide-react";
 import type { Ex, State, Nutrition } from "./store";
-import { Medal, ACHS, achTotals } from "./Achievements";
+import { getLunaPhase } from "./services/moonSchema";
 import { mondayOf } from "./util";
 
 const ymd = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -10,7 +11,7 @@ const rd = (k: string, d: number) => { const v = parseFloat(localStorage.getItem
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Pantalla de resumen del día: anillo de actividad, pasos, distancia, última sesión y logros. */
-export default function Resumen({ s, userId, exs, goal, onAch }: { s: State; userId: string; exs: Ex[]; goal: number; onAch: () => void }) {
+export default function Resumen({ s, userId, exs: _exs, goal: _goal, onAch }: { s: State; userId: string; exs: Ex[]; goal: number; onAch: () => void }) {
   const hist = s.history[userId] || [];
   const today = new Date().toDateString();
   const todays = hist.filter(h => new Date(h.date).toDateString() === today);
@@ -22,7 +23,7 @@ export default function Resumen({ s, userId, exs, goal, onAch }: { s: State; use
   const pct = Math.min(1, burned / Math.max(1, kgoal));
   const km = Math.round(steps * 0.00075 * 100) / 100;
   const last = hist[0];
-  const at = achTotals(s, userId, exs, goal);
+  const luna = getLunaPhase((s.visits[userId] || []).length);
   const r = 62, c = 2 * Math.PI * r;
   const save = (v: number) => { setSteps(v); localStorage.setItem(stepKey, String(v)); };
   const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
@@ -41,7 +42,7 @@ export default function Resumen({ s, userId, exs, goal, onAch }: { s: State; use
     </div>
     <div className="rs-two">
       <div className="rs-card"><b className="rs-t">Sesiones</b>{last ? <><div className="rs-sn">{last.name}</div><div className="rs-n" style={{ color: "#e8a33d" }}>{hm(last.minutes)}</div><small>{new Date(last.date).toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "2-digit" })} · {wk} esta semana</small></> : <small>Aún sin sesiones</small>}</div>
-      <button className="rs-card rs-aw" onClick={onAch}><b className="rs-t">Logros</b><div className="rs-med"><Medal a={ACHS[0]} i={0} tier={Math.max(1, Math.min(5, Math.round(at.total / Math.max(1, ACHS.length))))} size={78} /></div><small>{at.total} de {at.max} niveles</small></button>
+      <button className="rs-card rs-aw" onClick={onAch}><b className="rs-t">Fase lunar</b><div className="rs-med" style={{ width: 64, height: 64, borderRadius: "50%", background: "#090909", border: "1px solid rgba(232,163,61,.4)", display: "grid", placeItems: "center", margin: "8px auto" }}><Moon size={30} color="#e8a33d" fill="#e8a33d" /></div><b style={{ fontSize: 15, color: "#e8a33d" }}>{luna.phase.n}</b><small>{luna.points} pts · {luna.visits} visitas</small></button>
     </div>
     <label className="rs-goal">Meta de movimiento <input inputMode="numeric" value={kgoal} onChange={e => { const v = Math.max(50, parseInt(e.target.value) || 0); setKgoal(v); localStorage.setItem("moon-move-goal", String(v)); }} /> kcal</label>
   </section>;

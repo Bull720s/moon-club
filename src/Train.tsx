@@ -13,6 +13,9 @@ import { useAchCelebration } from "./Achievements";
 import { nameEs, cueFor, ytUrl, REGION } from "./entrenoData";
 import { useT, usePrefs } from "./i18n";
 import { ExPlayer, Feed, Resources, Metrics, Progress, shareCard } from "./Stats";
+import logoFases from "../img/logo-fases.png";
+import logoFull from "../img/logo-full.png";
+import { getLunaPhase } from "./services/moonSchema";
 const MUS_ES: Record<string, string> = { chest: "Pecho", shoulders: "Hombros", biceps: "Bíceps", triceps: "Tríceps", lats: "Dorsales", traps: "Trapecio", lowback: "Lumbar", abs: "Abdomen", quads: "Cuádriceps", hams: "Isquiotibiales", glutes: "Glúteos", calves: "Pantorrillas" };
 import { PV, fmt, num, mondayOf, volume, dayKey } from "./util";
 
@@ -245,7 +248,8 @@ export default function Train() {
   } else if (tab === "hoy") {
     const nd = routine.days[nextDay];
     body = <div>
-      <div className="row"><div><div className="muted" style={{ fontSize: 14 }}>{t("Hola,")}</div><h1 className="big" style={{ fontSize: 30 }}>{user.name.split(" ")[0]}</h1></div><div className="sp" /><button className="streak" style={{ marginRight: 8 }} onClick={() => { setTab("tu"); setScr(null); }} aria-label="perfil"><User size={18} /></button><button className="streak" style={{ marginRight: 8 }} onClick={() => setScr({ t: "ann" })} aria-label="anuncios"><Bell size={18} />{s.ann.length}</button><div className="streak"><Flame size={18} />{weekSess.length}/{routine.days.length}</div></div>
+      <div className="moon-app-bar"><img src={logoFases} alt="Moon Wellness Club" /><span>Music · Gym · Design</span></div>
+      <div className="row" style={{ gap: 6 }}><div style={{ minWidth: 0 }}><div className="muted" style={{ fontSize: 13 }}>{t("Hola,")}</div><h1 className="big" style={{ fontSize: 28 }}>{user.name.split(" ")[0]}</h1></div><div className="sp" /><button className="streak" onClick={() => { setTab("tu"); setScr(null); }} aria-label="perfil"><User size={16} /></button><button className="streak" onClick={() => setScr({ t: "ann" })} aria-label="anuncios"><Bell size={16} />{s.ann.length}</button><div className="streak"><Flame size={16} color="#e8a33d" />{weekSess.length}/{routine.days.length}</div></div>
       <Resumen s={s} userId={user.id} exs={exs} goal={routine.days.length} onAch={() => document.getElementById("moon-prog")?.scrollIntoView({ behavior: "smooth" })} />
       <section className="rsm" style={{ margin: "0 0 12px" }}><div className="rs-card"><div className="row"><b className="rs-t sp">Entrenos anteriores</b>{hist.length > 0 && <button className="rs-ed" onClick={() => setScr({ t: "hist" })}>Ver todos ({hist.length})</button>}</div>
         {hist.length === 0 && <small>Aún no hay entrenos guardados.</small>}
@@ -275,15 +279,18 @@ export default function Train() {
   else if (tab === "comunidad") body = <Community />;
   else if (tab === "progreso") body = <Progress s={s} userId={user.id} exs={exs} goal={routine.days.length} />;
   else if (tab === "chat") body = <Chat />;
-  else body = <div><h2 className="big">Tú</h2>
-    <div className="hero" style={{ background: "var(--card)", marginTop: 12 }}><div className="row"><div className="ico" style={{ width: 64, height: 64, borderRadius: "50%" }}><User size={28} /></div><div><b style={{ fontSize: 20 }}>{user.name}</b><div className="muted">{user.email}</div></div></div></div>
-    <div className="card" style={{ margin: "12px 0", borderRadius: 24 }}><b>Tu equipo Moon</b><div style={{ marginTop: 4, fontSize: 18 }}>{s.brand.coach}</div><p className="muted" style={{ marginTop: 4 }}>{s.brand.bio}</p></div>
+  else {
+    const luna = getLunaPhase((s.visits[user.id] || []).length);
+    body = <div><h2 className="big">Tú</h2>
+    <div className="hero" style={{ background: "var(--card)", marginTop: 12 }}><div className="row"><div className="ico" style={{ width: 64, height: 64, borderRadius: "50%", border: "1px solid var(--line)" }}><User size={28} color="#e8a33d" /></div><div className="sp"><b style={{ fontSize: 20 }}>{user.name}</b><div className="muted">{user.email}</div><div style={{ marginTop: 6, display: "flex", gap: 6, flexWrap: "wrap" }}><span className="tag">{luna.phase.n}</span><span className="tag">{luna.points} pts</span></div></div></div></div>
+    <div className="card" style={{ margin: "12px 0", borderRadius: 24 }}><div style={{ marginBottom: 10 }}><span style={{ display: "inline-block", background: "#090909", borderRadius: 10, padding: "6px 10px" }}><img src={logoFull} alt="Moon Wellness Club" style={{ height: 22, display: "block" }} /></span></div><b>Tu equipo Moon</b><div style={{ marginTop: 4, fontSize: 18 }}>{s.brand.coach}</div><p className="muted" style={{ marginTop: 4 }}>{s.brand.bio}</p></div>
     <WeeklyChart hist={hist} />
     <div className="card" style={{ borderRadius: 24 }}><b>Tu plan</b><div className="muted" style={{ marginTop: 4 }}>{s.sub || client?.plan || "Sin plan"} · objetivo: {client?.goal}</div></div>
-    <div className="card" style={{ borderRadius: 24, margin: "12px 0" }}><b>{t("Configuración")}</b><div style={{ marginTop: 10 }}><span className="muted" style={{ fontSize: 12, letterSpacing: ".1em", textTransform: "uppercase" }}>Apariencia</span><div className="apgrid"><button className={"ap ap-dark" + (pref.dark ? " on" : "")} onClick={() => setPref({ dark: true })}><i /><b>Motion</b><span>Oscura</span></button><button className={"ap ap-light" + (!pref.dark ? " on" : "")} onClick={() => setPref({ dark: false })}><i /><b>Papel</b><span>Clara</span></button></div></div><div className="row" style={{ marginTop: 10 }}><span className="sp">{t("Idioma")}</span><button className={"chip" + (pref.lang === "es" ? " on" : "")} onClick={() => setPref({ lang: "es" })}>ES</button><button className={"chip" + (pref.lang === "en" ? " on" : "")} onClick={() => setPref({ lang: "en" })}>EN</button></div>
+    <div className="card" style={{ borderRadius: 24, margin: "12px 0" }}><b>{t("Configuración")}</b><div style={{ marginTop: 10 }}><span className="muted" style={{ fontSize: 12, letterSpacing: ".1em", textTransform: "uppercase" }}>Apariencia</span><div className="apgrid"><button className={"ap ap-dark" + (pref.dark ? " on" : "")} onClick={() => setPref({ dark: true })}><i /><b>Obsidiana</b><span>Oscura</span></button><button className={"ap ap-light" + (!pref.dark ? " on" : "")} onClick={() => setPref({ dark: false })}><i /><b>Crema</b><span>Clara</span></button></div></div><div className="row" style={{ marginTop: 10 }}><span className="sp">{t("Idioma")}</span><button className={"chip" + (pref.lang === "es" ? " on" : "")} onClick={() => setPref({ lang: "es" })}>ES</button><button className={"chip" + (pref.lang === "en" ? " on" : "")} onClick={() => setPref({ lang: "en" })}>EN</button></div>
     <div className="row" style={{ marginTop: 10 }}><span className="sp">{t("Unidades")}</span><button className={"chip" + (!lbIn ? " on" : "")} onClick={() => setUnit(false)}>kg</button><button className={"chip" + (lbIn ? " on" : "")} onClick={() => setUnit(true)}>lb</button></div><div className="row" style={{ marginTop: 10 }}><span className="sp">Temporizador de descanso</span><button className={"chip" + (restOn ? " on" : "")} onClick={() => setRestOn(!restOn)}>{restOn ? "On" : "Off"}</button></div><div className="row" style={{ marginTop: 10, gap: 8 }}><button className="chip" onClick={exportData}><Download size={14} /> Exportar datos</button><label className="chip" style={{ cursor: "pointer" }}><Upload size={14} /> Importar<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label></div></div>
     <Link to="/pay" className="btn lg block" style={{ marginTop: 14 }}>{t("Ver planes")}</Link>
     <button className="btn ghost lg block" style={{ marginTop: 10 }} onClick={() => void logoutAsync()}>{t("Cerrar sesión")}</button></div>;
+  }
 
   const showBar = !!draft && (scr?.t === "day" || (tab === "entreno" && !scr));
   // La barra dorada "Entrenamiento en curso" solo se muestra cuando no está

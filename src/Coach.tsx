@@ -9,6 +9,7 @@ import { putBlob, delBlob, clearBlobs } from "./blobs";
 import { volume } from "./util";
 import { Planner, Activity, Ideas, NewExercise, planInfo } from "./CoachExtra";
 import { login, getState } from "./store";
+import logoFull from "../img/logo-full.png";
 
 const NAV = [["", LayoutDashboard, "Inicio"], ["clientes", Users, "Clientes"], ["actividad", ActIcon, "Actividad"], ["rutinas", ClipboardList, "Rutinas"], ["ejercicios", Dumbbell, "Ejercicios"], ["nutricion", Apple, "Nutrición"], ["recursos", BookOpen, "Recursos"], ["pagos", CreditCard, "Mis pagos"], ["comunidad", MessageCircle, "Comunidad"], ["prospectos", UserPlus, "Prospectos"], ["app", Palette, "Personalizar app"], ["ayuda", HelpCircle, "Ayuda e ideas"]] as const;
 
@@ -44,7 +45,7 @@ export default function Coach() {
   return (
     <div className="cp">
       <aside className="side">
-        <Link to="/" className="logo" style={{ padding: "4px 10px 18px" }}><i>M</i>{s.brand.name}</Link>
+        <Link to="/" className="logo" style={{ padding: "4px 10px 18px" }}><img src={logoFull} alt={s.brand.name} style={{ height: 28, display: "block" }} /></Link>
         {NAV.map(([p, I, l]) => <NavLink key={p} to={"/coach/" + p} end={p === ""} className={({ isActive }) => (isActive ? "on" : "")}><I size={18} />{l}</NavLink>)}
         <div className="sp" />
         <button className="btn sm dark" onClick={openClientApp}>Ver app del cliente</button>

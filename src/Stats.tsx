@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, X, ExternalLink, FileText } from "lucide-react";
-import { useStore, set, uid, IMG, PHOTOS, MUSCLES, type Ex, type Sess, type State } from "./store";
+import { useStore, set, uid, IMG, MUSCLES, type Ex, type Sess, type State } from "./store";
 import { useT } from "./i18n";
 import { getBlobUrl } from "./blobs";
 import Player from "./Player";
 import { nameEs } from "./entrenoData";
 import { PASTEL, PV, num, volume, dayKey, weekStreak } from "./util";
 import Achievements, { AchievementsCard, achTotals } from "./Achievements";
+import gymReal from "../img/gym-1.jpg";
 
 // Solo la primera letra en mayúscula: "Diciembre de 2026", no "Diciembre De 2026".
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -170,7 +171,7 @@ export function Progress({ s, userId, exs, goal }: { s: State; userId: string; e
 /** Imagen para redes: foto + estadísticas del entrenamiento. */
 export async function shareCard(sess: Sess, coach: string, prs: string[]) {
   const c = document.createElement("canvas"); c.width = 1080; c.height = 1350; const g = c.getContext("2d")!;
-  const img = new Image(); img.crossOrigin = "anonymous"; img.src = PHOTOS.gym2;
+  const img = new Image(); img.crossOrigin = "anonymous"; img.src = gymReal;
   await new Promise(r => { img.onload = r; img.onerror = r; });
   g.fillStyle = "#0a0a0a"; g.fillRect(0, 0, 1080, 1350);
   if (img.width) { const sc = Math.max(1080 / img.width, 1350 / img.height); g.drawImage(img, (1080 - img.width * sc) / 2, (1350 - img.height * sc) / 2, img.width * sc, img.height * sc); }

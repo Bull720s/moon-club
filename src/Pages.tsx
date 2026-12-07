@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Resources } from "./Stats";
 import { Check } from "lucide-react";
 import { useStore, set, uid, money } from "./store";
+import logoFull from "../img/logo-full.png";
 
 export function PayPage() {
   const s = useStore();
@@ -11,7 +12,7 @@ export function PayPage() {
   const p = s.plans.find(x => x.id === sel);
   if (step === 2) return <Wrap><div style={{ textAlign: "center" }}><div className="ico" style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--lime)", margin: "0 auto 16px" }}><Check /></div><h2>¡Suscripción activa!</h2><p className="muted" style={{ margin: "8px 0 20px" }}>{p?.name} · modo demostración</p><Link to="/app" className="btn block">Ir a mi app</Link></div></Wrap>;
   return <Wrap>
-    <div className="logo" style={{ justifyContent: "center" }}><i style={{ width: 64, height: 64, borderRadius: 18, fontSize: 28 }}>M</i></div>
+    <div className="logo" style={{ justifyContent: "center" }}><span style={{ background: "#090909", borderRadius: 14, padding: "10px 14px", display: "inline-block" }}><img src={logoFull} alt={s.brand.name} style={{ height: 32, display: "block" }} /></span></div>
     <p style={{ textAlign: "center", margin: "14px 0", fontSize: 14 }}>Tu membresía en {s.brand.name}</p>
     {step === 0 ? <>{s.plans.map(x => <button key={x.id} onClick={() => setSel(x.id)} className="card" style={{ width: "100%", textAlign: "left", marginBottom: 10, borderColor: x.id === sel ? "var(--ink)" : undefined, borderWidth: x.id === sel ? 2 : 1 }}><div className="row"><b>{x.name}</b><span className="sp" /><b>{money(x.price)}</b></div><div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{x.desc}</div></button>)}
       <button className="btn dark block" onClick={() => setStep(1)}>Comenzar ahora</button></>

@@ -4,6 +4,7 @@ import { Search, Menu, ChevronDown, WifiOff, X } from "lucide-react";
 import { PHOTOS, IMG } from "./store";
 import { Footer } from "./Guide";
 import Luna from "./Luna";
+import logoFull from "../img/logo-full.png";
 
 type F = { k: string; t: string; d: string; cat: string };
 const CATS = ["Todas", "Entrenamiento", "Nutrición", "Progreso", "Comunidad"];
@@ -53,7 +54,7 @@ export function SiteNav() {
   const links: [string, string][] = [["Funcionalidades", "/funcionalidades"], ["Nutrición", "/#nutricion"], ["Para quién es", "/#paraquien"], ["Precios", "/#precios"], ["Nosotros", "/#nosotros"], ["Recursos", "/empezar"]];
   return (
     <nav className="nav" style={{ maxWidth: 1100 }}>
-      <Link to="/" className="logo"><i>M</i>Moon</Link><div className="sp" />
+      <Link to="/" className="logo" aria-label="Moon Wellness Club"><img src={logoFull} alt="Moon Wellness Club" style={{ height: 28, display: "block" }} /></Link><div className="sp" />
       <div className="nav-links">{links.map(([t, h], i) => <a key={t} href={h}>{t}{(i === 0 || i === 5) && <ChevronDown size={14} />}</a>)}</div>
       <Link to="/login" className="btn ghost sm">Iniciar sesión</Link><Link to="/login" className="btn sm nav-cta">Comenzar</Link>
       <button className="nav-burger" onClick={() => setOpen(o => !o)} aria-label="menú">{open ? <X size={22} /> : <Menu size={22} />}</button>
