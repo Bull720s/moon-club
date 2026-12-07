@@ -56,7 +56,7 @@ function PhoneNutri() {
     <div className="phone"><div className="notch" /><div style={{ padding: "40px 16px 16px" }}>
       <b>Objetivo calórico</b>
       <div className="card row" style={{ marginTop: 8, gap: 8, padding: 12 }}>
-        <div style={{ width: 62, height: 62, borderRadius: "50%", border: "7px solid #4b8bef", borderTopColor: "#ef4b6c", borderLeftColor: "#f2b632", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 800, textAlign: "center" }}>2,800<br />kcal</div>
+        <div style={{ width: 62, height: 62, borderRadius: "50%", border: "7px solid #dec28f", borderTopColor: "#e8a33d", borderLeftColor: "#8a6435", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 800, textAlign: "center" }}>2,800<br />kcal</div>
         {[["200g", "Prot"], ["300g", "Carbs"], ["89g", "Gras"]].map(([a, b]) => <div key={b} style={{ fontSize: 11, textAlign: "center", flex: 1 }}><b>{a}</b><br /><span className="muted">{b}</span></div>)}
       </div>
       <b style={{ display: "block", marginTop: 14 }}>Comida del día</b>
@@ -97,14 +97,14 @@ export default function Landing() {
       <nav className="nav"><div className="logo"><i>M</i>Moon</div><div className="sp" /><Link to="/login" className="btn ghost sm">Iniciar sesión</Link><button onClick={() => setMenu(m => !m)} aria-label="menú"><Menu size={22} /></button>
         {menu && <div className="card" style={{ position: "absolute", top: 64, left: 0, right: 0, borderRadius: 24, padding: 22, textAlign: "center", boxShadow: "0 20px 50px rgba(0,0,0,.12)" }}>{[["Cómo empezar hoy", "/empezar"], ["Funcionalidades", "/funcionalidades"], ["Nutrición", "#nutricion"], ["Para quién es", "#paraquien"], ["Cómo empezar", "/empezar"], ["Precios", "#precios"], ["Nosotros", "#nosotros"], ["Recursos", "#recursos"]].map(([t, h]) => <a key={t} href={h} onClick={() => setMenu(false)} style={{ display: "block", padding: "12px 0", fontWeight: 500 }}>{t}</a>)}<Link to="/login" className="btn block" style={{ marginTop: 10 }}>Crear mi cuenta</Link></div>}</nav>
       <section className="sec hero">
-        <span className="pill"><Star size={15} fill="#f2b632" color="#f2b632" /> Music, Gym &amp; Design | Solo en Moon!</span>
+        <span className="pill"><Star size={15} fill="#e8a33d" color="#e8a33d" /> Music, Gym &amp; Design | Solo en Moon!</span>
         <h1 className="h1">No es solo entrenar. Es pertenecer a algo diferente.</h1>
         <p className="sub">Tu rutina de 5 días, tu plan alimenticio y tu comunidad, en una sola app. Moon Wellness Club, en San Telmo Town Center, Aguascalientes.</p>
         <div style={{ marginTop: 34 }}><Link to="/login" className="btn">Crear mi cuenta</Link></div>
         <div style={{ marginTop: 60 }} className="float"><PhoneHome /></div>
       </section>
       <section className="sec" id="como" style={{ paddingTop: 20, paddingBottom: 20 }}><h2>Cómo funciona</h2><p className="sub">De cero a tu primer entrenamiento registrado en 5 minutos.</p>
-        <div className="feat">{[["1", "Crea tu cuenta", "Como socia o socio de Moon, o como parte del equipo."], ["2", "Instálala en tu celular", "Se agrega a tu pantalla de inicio y funciona sin internet."], ["3", "Anota tus pesos", "Botones grandes por serie, con lo que hiciste la sesión pasada."], ["4", "Mira tu progreso", "Récords, racha semanal, dieta y fotos en un solo lugar."]].map(([n, t, d]) => <div className="card" key={n} style={{ minHeight: 160 }}><div className="ico" style={{ background: "var(--lime)", color: "#04140a", fontWeight: 800, borderRadius: "50%" }}>{n}</div><h3 style={{ marginTop: 14 }}>{t}</h3><p className="muted" style={{ lineHeight: 1.55 }}>{d}</p></div>)}</div>
+        <div className="feat">{[["1", "Crea tu cuenta", "Como socia o socio de Moon, o como parte del equipo."], ["2", "Instálala en tu celular", "Se agrega a tu pantalla de inicio y funciona sin internet."], ["3", "Anota tus pesos", "Botones grandes por serie, con lo que hiciste la sesión pasada."], ["4", "Mira tu progreso", "Récords, racha semanal, dieta y fotos en un solo lugar."]].map(([n, t, d]) => <div className="card" key={n} style={{ minHeight: 160 }}><div className="ico" style={{ background: "var(--lime)", color: "#171208", fontWeight: 800, borderRadius: "50%" }}>{n}</div><h3 style={{ marginTop: 14 }}>{t}</h3><p className="muted" style={{ lineHeight: 1.55 }}>{d}</p></div>)}</div>
         <div className="row" style={{ justifyContent: "center", marginTop: 26, flexWrap: "wrap" }}><Link to="/login" className="btn">Empezar hoy</Link><Link to="/empezar" className="btn ghost">Ver la guía completa</Link></div></section>
       <section className="sec"><h2>Tu app de entrenamiento en Moon</h2><p className="sub">Tu rutina con cientos de ejercicios animados, en tu app con el logo y los colores de Moon.</p><div style={{ marginTop: 40 }}><PhoneHome /></div></section>
       <section className="sec" id="nutricion"><h2>Crea planes nutricionales en minutos</h2><p className="sub">Tu plan alimenticio por SMAE o macros, con tus comidas, recetas y suplementos.</p><div style={{ marginTop: 40 }}><PhoneNutri /></div></section>

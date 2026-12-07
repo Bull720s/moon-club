@@ -49,7 +49,7 @@ export default function Coach() {
         <div className="sp" />
         <button className="btn sm dark" onClick={openClientApp}>Ver app del cliente</button>
         {!isFirebaseMode && <button className="muted" style={{ fontSize: 12, marginTop: 8, ...(resetArm ? { color: "#e8a33d", fontWeight: 700 } : {}) }} onClick={() => { if (!resetArm) { setResetArm(true); return; } setResetArm(false); void doReset(); }}>{resetArm ? "Toca de nuevo para confirmar" : "Restaurar demo"}</button>}
-        {resetMsg && <div style={{ fontSize: 12, marginTop: 6, color: "#55d488" }}>{resetMsg}</div>}
+        {resetMsg && <div style={{ fontSize: 12, marginTop: 6, color: "#e8a33d" }}>{resetMsg}</div>}
       </aside>
       <main className="main">
         <Routes>
@@ -182,7 +182,7 @@ function Brand() {
   return <div><h1>Personalizar app</h1><p className="muted" style={{ marginBottom: 14 }}>Nombre, color y datos del entrenador que ven tus clientes.</p>
     <div className="card grid" style={{ maxWidth: 520 }}><label>Nombre de la app<input className="input" value={b.name} onChange={e => up({ name: e.target.value })} /></label><label>Entrenador<input className="input" value={b.coach} onChange={e => up({ coach: e.target.value })} /></label><label>Descripción<textarea className="input" rows={3} value={b.bio} onChange={e => up({ bio: e.target.value })} /></label>
       <label>Código de recepción (check-in)<input className="input" placeholder="Pendiente de confirmar con Moon" value={s.checkinCode} onChange={e => setCheckinCode(e.target.value)} /><div className="muted" style={{ fontSize: 12, marginTop: 4 }}>Los socios ingresan este código en Logros para registrar su visita (+10 puntos).</div></label>
-      <label>Colores<div className="row" style={{ flexWrap: "wrap" }}>{["#e8a33d", "#dec28f", "#00e676", "#22d3ee", "#4b8bef", "#8b5cf6", "#ec4899", "#ef4b6c", "#f97316", "#f2b632", "#161d2b"].map(x => <button key={x} aria-label={x} onClick={() => { up({ color: x }); document.documentElement.style.setProperty("--lime", x); }} style={{ width: 34, height: 34, borderRadius: 10, background: x, outline: b.color === x ? "3px solid var(--ink)" : "none" }} />)}</div></label><label>Color personalizado<div className="row"><input type="color" value={b.color} onChange={e => { up({ color: e.target.value }); document.documentElement.style.setProperty("--lime", e.target.value); }} /><span className="muted">{b.color}</span></div></label></div></div>;
+      <label>Colores<div className="row" style={{ flexWrap: "wrap" }}>{["#e8a33d", "#dec28f", "#c98f2e", "#b97f22", "#8a6435", "#f5efe5", "#1c1c1c"].map(x => <button key={x} aria-label={x} onClick={() => { up({ color: x }); document.documentElement.style.setProperty("--lime", x); }} style={{ width: 34, height: 34, borderRadius: 10, background: x, outline: b.color === x ? "3px solid var(--ink)" : "none" }} />)}</div></label><label>Color personalizado<div className="row"><input type="color" value={b.color} onChange={e => { up({ color: e.target.value }); document.documentElement.style.setProperty("--lime", e.target.value); }} /><span className="muted">{b.color}</span></div></label></div></div>;
 }
 
 function VideoUp({ exId }: { exId: string }) {

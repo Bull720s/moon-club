@@ -31,7 +31,7 @@ export default function ExLibrary({ exs, onPick, onOpen, picked }: { exs: Ex[]; 
     <ul className="xlist">{list.slice(0, lim).map(e => { const on = picked?.includes(e.id); return <li key={e.id}><button onClick={() => (onPick ? onPick(e) : onOpen?.(e))}>
       <span className="xth">{e.imgs[0] ? <img src={IMG + e.imgs[0]} alt="" loading="lazy" /> : <b>{e.n[0]}</b>}</span>
       <span className="xnm"><b>{nameEs(e.id, e.n)}</b><small>{MUSCLES[e.tg] || e.tg}{e.eq ? " · " + (EQUIP[e.eq] || e.eq) : ""}</small></span>
-      {onPick ? (on ? <Check size={18} color="#55d488" /> : <Plus size={18} />) : <ChevronRight size={18} />}</button></li>; })}</ul>
+      {onPick ? (on ? <Check size={18} color="#e8a33d" /> : <Plus size={18} />) : <ChevronRight size={18} />}</button></li>; })}</ul>
     {list.length > lim && <button className="btn ghost lg block" onClick={() => setLim(lim + 80)}>Ver más</button>}
   </div>;
 }

@@ -8,11 +8,11 @@ import { dayKey, mondayOf, num, volume, weekStreak } from "./util";
 /** Medallas de logros inspiradas en símbolos de la mitología griega (dibujos propios). 5 niveles: Bronce, Plata, Oro, Platino, Diamante. */
 
 export const TIERS = [
-  { n: "Bronce", a: "#e9a46b", b: "#8a4a1c", glow: "rgba(224,138,70,.55)" },
-  { n: "Plata", a: "#f1f4f8", b: "#8a94a6", glow: "rgba(190,205,225,.5)" },
-  { n: "Oro", a: "#ffe27a", b: "#c27f06", glow: "rgba(255,200,60,.6)" },
-  { n: "Platino", a: "#a9f0ff", b: "#2f8fb8", glow: "rgba(100,215,255,.6)" },
-  { n: "Diamante", a: "#e0c6ff", b: "#4c6bff", glow: "rgba(150,130,255,.75)" },
+  { n: "Bronce", a: "#c48a54", b: "#6e4520", glow: "rgba(196,138,84,.45)" },
+  { n: "Plata", a: "#e7e2d8", b: "#857d71", glow: "rgba(231,226,216,.4)" },
+  { n: "Oro", a: "#f5cf7a", b: "#b97f22", glow: "rgba(232,163,61,.55)" },
+  { n: "Platino", a: "#f5efe5", b: "#a6957c", glow: "rgba(245,239,229,.5)" },
+  { n: "Diamante", a: "#fff3d6", b: "#e8a33d", glow: "rgba(232,163,61,.65)" },
 ] as const;
 
 type Ctx = { hist: Sess[]; s: State; userId: string; exs: Ex[]; goal: number };
@@ -157,14 +157,11 @@ export function MoonLoyalty({
 const tierOf = (a: Ach, v: number) => a.th.filter(t => v >= t).length;
 // Unidad en singular cuando el valor es 1: "1 día", no "1 días".
 const unitFor = (u: string, v: number) => (v === 1 ? (u === "meses" ? "mes" : u.endsWith("s") ? u.slice(0, -1) : u) : u);
-const hueOf = (i: number) => Math.round((i * 360) / ACHS.length + 8);
-
-export function Medal({ a, i, tier, size = 76 }: { a: Ach; i: number; tier: number; size?: number }) {
+export function Medal({ a, tier, size = 76 }: { a: Ach; i?: number; tier: number; size?: number }) {
   const t = tier > 0 ? TIERS[tier - 1] : null;
-  const h = hueOf(i);
-  const bg = t ? `radial-gradient(circle at 30% 22%, ${t.a}, ${t.b} 78%)` : `radial-gradient(circle at 30% 22%, hsl(${h} 70% 40%), hsl(${h} 70% 18%) 80%)`;
-  return <div className={"medal" + (t ? " on t" + tier : " off")} style={{ width: size, height: size, background: bg, boxShadow: t ? `0 6px 22px ${t.glow}, inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 8px rgba(0,0,0,.25)` : `inset 0 0 0 2px hsl(${h} 80% 55% / .55), 0 4px 14px hsl(${h} 80% 45% / .25)` }}>
-    <svg viewBox="0 0 48 48" width={size * .64} height={size * .64} style={{ opacity: t ? 1 : .55, filter: t ? "drop-shadow(0 2px 2px rgba(0,0,0,.35))" : `drop-shadow(0 0 4px hsl(${h} 90% 60% / .6))`, color: "#fff" }}>{a.icon}</svg>
+  const bg = t ? `radial-gradient(circle at 30% 22%, ${t.a}, ${t.b} 78%)` : "radial-gradient(circle at 30% 22%, #24201a, #0e0d0b 80%)";
+  return <div className={"medal" + (t ? " on t" + tier : " off")} style={{ width: size, height: size, background: bg, boxShadow: t ? `0 6px 22px ${t.glow}, inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 8px rgba(0,0,0,.25)` : "inset 0 0 0 1.5px rgba(222,194,143,.32), 0 4px 14px rgba(0,0,0,.35)" }}>
+    <svg viewBox="0 0 48 48" width={size * .64} height={size * .64} style={{ opacity: t ? 1 : .45, filter: t ? "drop-shadow(0 2px 2px rgba(0,0,0,.35))" : "none", color: "#fff" }}>{a.icon}</svg>
     {t && <i className="shine" />}
     {tier === 5 && <i className="spark" />}
     {!t && <span className="lock"><Lock size={size * .17} /></span>}
@@ -210,7 +207,7 @@ export default function Achievements({ s, userId, exs, goal, onBack }: { s: Stat
       <Medal a={r.a} i={r.i} tier={r.tier} />
       <b>{r.a.name}</b>
       <span className="tn" style={{ color: r.tier ? TIERS[r.tier - 1].a : "var(--mut)" }}>{r.tier ? TIERS[r.tier - 1].n : "Bloqueado"}</span>
-      <div className="mini"><i style={{ width: Math.min(100, ((r.v - (r.tier ? r.a.th[r.tier - 1] : 0)) / ((r.tier < 5 ? r.a.th[r.tier] : r.a.th[4]) - (r.tier ? r.a.th[r.tier - 1] : 0)) || 0) * 100) + "%", background: r.tier ? TIERS[r.tier - 1].a : `hsl(${hueOf(r.i)} 80% 60%)` }} /></div>
+      <div className="mini"><i style={{ width: Math.min(100, ((r.v - (r.tier ? r.a.th[r.tier - 1] : 0)) / ((r.tier < 5 ? r.a.th[r.tier] : r.a.th[4]) - (r.tier ? r.a.th[r.tier - 1] : 0)) || 0) * 100) + "%", background: r.tier ? TIERS[r.tier - 1].a : "rgba(222,194,143,.5)" }} /></div>
     </button>)}</div>
     {cur && <div className="modal" onClick={() => setOpen(null)}><div className="card achmodal" onClick={e => e.stopPropagation()}>
       <button className="x" onClick={() => setOpen(null)} aria-label="cerrar"><X size={20} /></button>

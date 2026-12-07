@@ -16,10 +16,10 @@ function Ring({ pct, color, label, val, goal, unit }: { pct: number; color: stri
 /** Anillos de calorías y macros del día. */
 export function MacroRings({ tot, diet }: { tot: Tot; diet: Nutrition }) {
   return <div className="rings">
-    <Ring pct={tot.kcal / diet.kcal} color="#55d488" label="Calorías" val={tot.kcal} goal={diet.kcal} unit="kcal" />
-    <Ring pct={tot.p / diet.prot} color="#ef4b6c" label="Proteína" val={tot.p} goal={diet.prot} unit="g" />
-    <Ring pct={tot.c / diet.carbs} color="#4b8bef" label="Carbs" val={tot.c} goal={diet.carbs} unit="g" />
-    <Ring pct={tot.f / diet.fat} color="#f2b632" label="Grasas" val={tot.f} goal={diet.fat} unit="g" />
+    <Ring pct={tot.kcal / diet.kcal} color="#e8a33d" label="Calorías" val={tot.kcal} goal={diet.kcal} unit="kcal" />
+    <Ring pct={tot.p / diet.prot} color="#f5efe5" label="Proteína" val={tot.p} goal={diet.prot} unit="g" />
+    <Ring pct={tot.c / diet.carbs} color="#dec28f" label="Carbs" val={tot.c} goal={diet.carbs} unit="g" />
+    <Ring pct={tot.f / diet.fat} color="#b97f22" label="Grasas" val={tot.f} goal={diet.fat} unit="g" />
   </div>;
 }
 
@@ -27,7 +27,7 @@ export function MacroRings({ tot, diet }: { tot: Tot; diet: Nutrition }) {
 export function WaterCard({ fd, setFd, note }: { fd: FoodDay; setFd: (n: FoodDay) => void; note?: string }) {
   const lit = parseFloat((note || "").replace(",", ".").match(/([\d.]+)\s*l/i)?.[1] || "2"); const goal = Math.max(4, Math.round(lit * 4)), n = fd.water || 0;
   return <div className="card" style={{ margin: "12px 0", borderRadius: 24 }}>
-    <div className="row"><Droplets size={20} color="#4bc4ef" /><b className="sp" style={{ marginLeft: 8 }}>Hidratación</b><b>{(n * 0.25).toFixed(2).replace(/\.?0+$/, "")} / {goal * 0.25} L</b></div>
+    <div className="row"><Droplets size={20} color="#dec28f" /><b className="sp" style={{ marginLeft: 8 }}>Hidratación</b><b>{(n * 0.25).toFixed(2).replace(/\.?0+$/, "")} / {goal * 0.25} L</b></div>
     <div className="glasses">{Array.from({ length: goal }, (_, k) => <button key={k} className={k < n ? "on" : ""} onClick={() => setFd({ ...fd, water: k + 1 === n ? k : k + 1 })} aria-label={`vaso ${k + 1}`}><i /></button>)}</div>
     <div className="row" style={{ gap: 8, marginTop: 8 }}><button className="chip" onClick={() => setFd({ ...fd, water: Math.max(0, n - 1) })}><Minus size={14} /></button><button className="chip on" onClick={() => setFd({ ...fd, water: n + 1 })}><Plus size={14} /> Vaso (250 ml)</button><span className="muted sp" style={{ textAlign: "right", fontSize: 12 }}>Meta: {goal} vasos</span></div>
   </div>;
@@ -42,8 +42,8 @@ export function HistoryCard({ s, userId, diet }: { s: State; userId: string; die
   const max = Math.max(diet.kcal, ...vals);
   return <div className="card" style={{ margin: "12px 0", borderRadius: 24 }}>
     <b>Últimos 7 días</b>
-    <div className="hist7">{days.map((d, i) => <div key={i}><div className="col"><i style={{ height: Math.max(3, (vals[i] / max) * 100) + "%", background: vals[i] >= diet.kcal * .9 ? "#55d488" : vals[i] > 0 ? "#f2b632" : "rgba(255,255,255,.12)" }} /></div><span>{["D", "L", "M", "M", "J", "V", "S"][d.getDay()]}</span><small>{vals[i] ? Math.round(vals[i]) : "-"}</small></div>)}</div>
-    <div className="muted" style={{ fontSize: 12 }}>Verde: llegaste a tu meta de {diet.kcal} kcal. Amarillo: te quedaste corto.</div>
+    <div className="hist7">{days.map((d, i) => <div key={i}><div className="col"><i style={{ height: Math.max(3, (vals[i] / max) * 100) + "%", background: vals[i] >= diet.kcal * .9 ? "#e8a33d" : vals[i] > 0 ? "rgba(222,194,143,.45)" : "rgba(255,255,255,.12)" }} /></div><span>{["D", "L", "M", "M", "J", "V", "S"][d.getDay()]}</span><small>{vals[i] ? Math.round(vals[i]) : "-"}</small></div>)}</div>
+    <div className="muted" style={{ fontSize: 12 }}>Dorado: llegaste a tu meta de {diet.kcal} kcal. Crema tenue: por debajo.</div>
   </div>;
 }
 
@@ -76,7 +76,7 @@ export function PhotoAI({ onAdd }: { onAdd: (e: Est) => void }) {
     setBusy(false);
   };
   return <div className="card photoai" style={{ margin: "12px 0", borderRadius: 24 }}>
-    <div className="row"><Sparkles size={20} color="#55d488" /><b className="sp" style={{ marginLeft: 8 }}>Foto del plato</b><button className="muted" onClick={() => setCfg(!cfg)} style={{ fontSize: 12 }}>{localStorage.getItem(KEY) ? "IA activa" : "Activar IA"}</button></div>
+    <div className="row"><Sparkles size={20} color="#e8a33d" /><b className="sp" style={{ marginLeft: 8 }}>Foto del plato</b><button className="muted" onClick={() => setCfg(!cfg)} style={{ fontSize: 12 }}>{localStorage.getItem(KEY) ? "IA activa" : "Activar IA"}</button></div>
     <p className="muted" style={{ fontSize: 13, margin: "4px 0 10px" }}>Toma una foto y la IA estima calorías y macros. Tú decides si lo agregas.</p>
     {cfg && <div style={{ marginBottom: 10 }}><input className="input" placeholder="Llave de Gemini (se guarda solo en este celular)" value={key} onChange={e => setKey(e.target.value)} /><button className="btn lg block" style={{ marginTop: 6 }} onClick={() => { key.trim() ? localStorage.setItem(KEY, key.trim()) : localStorage.removeItem(KEY); setCfg(false); }}>Guardar llave</button></div>}
     <input ref={inp} type="file" accept="image/*" capture="environment" hidden onChange={e => pick(e.target.files?.[0])} />

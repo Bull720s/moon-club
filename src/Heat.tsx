@@ -16,6 +16,14 @@ const ESPALDA: [string, string, string][] = [...ESPALDA_A, ...ESPALDA_B];
 const LAB: Record<string, string> = { chest: "Pecho", shoulders: "Hombros", biceps: "Bíceps", triceps: "Tríceps", forearms: "Antebrazos", abs: "Abdomen", quads: "Cuádriceps", calves: "Pantorrillas", traps: "Trapecio", lats: "Dorsales", lowback: "Lumbar", glutes: "Glúteos", hams: "Isquiotibiales", adductors: "Aductores" };
 const TG: Record<string, string> = { chest: "chest", shoulders: "shoulders", biceps: "biceps", triceps: "triceps", forearms: "forearms", abdominals: "abs", quadriceps: "quads", calves: "calves", "middle back": "traps", traps: "traps", lats: "lats", "lower back": "lowback", glutes: "glutes", hamstrings: "hams", adductors: "adductors", abductors: "glutes" };
 const DAY = 864e5;
+const MOON_HEAT: Record<string, string> = {
+  "#355d39": "#4a3719",
+  "#43744a": "#8a6435",
+  "#68cd67": "#c98f2e",
+  "#a1dda9": "#e8a33d",
+};
+const heatColor = (c: string) => MOON_HEAT[c.toLowerCase()] || "#e8a33d";
+
 const fmt = (n: number) => String(Math.round(n * 10) / 10);
 
 export default function Heat({ hist, exs }: { hist: Sess[]; exs: Ex[] }) {
@@ -34,7 +42,7 @@ export default function Heat({ hist, exs }: { hist: Sess[]; exs: Ex[] }) {
   const list = back ? ESPALDA : FRENTE;
   const fig = <svg viewBox="0 0 410 770" className="mm-svg" role="img" aria-label="Mapa muscular">
     <path d={back ? SIL_B : SIL_F} fill="#1d1d1d" fillRule="evenodd" />
-    {list.map(([r, d, c], i) => <path key={i} className={"mm-m" + (sel === r ? " sel" : "")} d={d} fill={c} style={{ "--f": c } as React.CSSProperties} onClick={() => setSel(r)} />)}
+    {list.map(([r, d, c], i) => { const mc = heatColor(c); return <path key={i} className={"mm-m" + (sel === r ? " sel" : "")} d={d} fill={mc} style={{ "--f": mc } as React.CSSProperties} onClick={() => setSel(r)} />; })}
   </svg>;
   const rows = sel ? Object.entries(per[sel] || {}).sort((a, b) => b[1].s - a[1].s) : [];
   const tot = rows.reduce((a, [, o]) => a + o.s, 0) || 1; const vol = rows.reduce((a, [, o]) => a + o.v, 0);

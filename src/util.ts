@@ -1,7 +1,7 @@
 import type { Sess } from "./store";
 
 export const PV = ["var(--p0)", "var(--p1)", "var(--p2)", "var(--p3)", "var(--p4)", "var(--p5)"];
-export const PASTEL = ["#141414", "#121817", "#18150f", "#161316", "#111419", "#1a1a1a"];
+export const PASTEL = ["#141414", "#181612", "#1c1914", "#151412", "#191713", "#1a1815"];
 export const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 export const num = (v: string) => { const n = parseFloat((v || "").replace(",", ".")); return isNaN(n) ? 0 : n; };
 export const mondayOf = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };

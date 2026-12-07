@@ -26,7 +26,7 @@ export function Planner() {
     setMsg("Plan guardado y asignado a " + (s.clients.find(c => c.id === cid)?.name || ""));
   };
   const deg = [pc[0] * 3.6, (pc[0] + pc[1]) * 3.6];
-  const cols = ["#ef4b6c", "#4b8bef", "#f2b632"];
+  const cols = ["#e8a33d", "#dec28f", "#8a6435"];
   return <div className="card" style={{ marginBottom: 18 }}>
     <h2 style={{ marginBottom: 4 }}>Distribución de macronutrientes</h2><p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>Calcula la sugerencia y asigna el plan a un cliente.</p>
     <div className="row" style={{ flexWrap: "wrap", alignItems: "flex-start", gap: 24 }}>

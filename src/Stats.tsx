@@ -63,11 +63,11 @@ function MetricChart({ list, fields }: { list: { id: string; date: string; vals:
   return <div className="card" style={{ borderRadius: 24, margin: "16px 0" }}>
     <div className="row" style={{ flexWrap: "wrap", gap: 6, marginBottom: 8 }}>{fields.map(x => <button key={x[0]} className={"chip" + (k === x[0] ? " on" : "")} onClick={() => setK(x[0])}>{x[1].split(" ")[0]}</button>)}</div>
     {pts.length === 0 ? <div className="muted" style={{ padding: "18px 0" }}>Aún no hay registros de {f[1].toLowerCase()}.</div> : <>
-      <div className="row" style={{ alignItems: "baseline", gap: 10 }}><b style={{ fontSize: 30 }}>{pts[pts.length - 1].v}<small style={{ fontSize: 14 }}> {f[2]}</small></b>{pts.length > 1 && <span style={{ fontWeight: 700, color: delta === 0 ? "var(--mut)" : (k === "peso" || k === "cintura" ? (delta < 0 ? "#55d488" : "#f2b632") : delta > 0 ? "#55d488" : "#f2b632") }}>{delta > 0 ? "+" : ""}{Math.round(delta * 10) / 10} {f[2]} desde el primero</span>}</div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mchart" preserveAspectRatio="none"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#55d488" stopOpacity=".35" /><stop offset="1" stopColor="#55d488" stopOpacity="0" /></linearGradient></defs>
+      <div className="row" style={{ alignItems: "baseline", gap: 10 }}><b style={{ fontSize: 30 }}>{pts[pts.length - 1].v}<small style={{ fontSize: 14 }}> {f[2]}</small></b>{pts.length > 1 && <span style={{ fontWeight: 700, color: delta === 0 ? "var(--mut)" : (k === "peso" || k === "cintura" ? (delta < 0 ? "#e8a33d" : "#dec28f") : delta > 0 ? "#e8a33d" : "#dec28f") }}>{delta > 0 ? "+" : ""}{Math.round(delta * 10) / 10} {f[2]} desde el primero</span>}</div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mchart" preserveAspectRatio="none"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8a33d" stopOpacity=".35" /><stop offset="1" stopColor="#e8a33d" stopOpacity="0" /></linearGradient></defs>
         {xy.length > 1 && <path d={line + ` L${xy[xy.length - 1][0]} ${H} L${xy[0][0]} ${H} Z`} fill="url(#mg)" />}
-        <path d={line} fill="none" stroke="#55d488" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 4px rgba(232,183,90,.7))" }} />
-        {xy.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={i === xy.length - 1 ? 4.5 : 2.8} fill="#55d488" />)}</svg>
+        <path d={line} fill="none" stroke="#e8a33d" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 4px rgba(232,163,61,.55))" }} />
+        {xy.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={i === xy.length - 1 ? 4.5 : 2.8} fill="#e8a33d" />)}</svg>
       <div className="row muted" style={{ fontSize: 11, justifyContent: "space-between" }}><span>{pts[0].d.toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</span><span>{pts[pts.length - 1].d.toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</span></div></>}
   </div>;
 }
@@ -136,11 +136,11 @@ export function Progress({ s, userId, exs, goal }: { s: State; userId: string; e
   if (ach) return <Achievements s={s} userId={userId} exs={exs} goal={goal} onBack={() => setAch(false)} />;
   const at = achTotals(s, userId, exs, goal);
   return <div><h2 className="big">{t("Progreso")}</h2>
-    <div className="rs-card" style={{ margin: "12px 0" }}><b className="rs-t">Racha semanal</b><div className="rs-n" style={{ color: "#ff9f0a" }}>{streak}<em>{streak === 1 ? "semana" : "semanas"}</em></div><small>Meta: {goal} entrenos por semana</small></div>
+    <div className="rs-card" style={{ margin: "12px 0" }}><b className="rs-t">Racha semanal</b><div className="rs-n" style={{ color: "#e8a33d" }}>{streak}<em>{streak === 1 ? "semana" : "semanas"}</em></div><small>Meta: {goal} entrenos por semana</small></div>
     <div className="rs-three">
-      <div className="rs-card"><b className="rs-t">Sesiones</b><div className="rs-n" style={{ color: "#c6f432" }}>{hist.length}</div></div>
-      <div className="rs-card"><b className="rs-t">Horas</b><div className="rs-n" style={{ color: "#38bdf8" }}>{Math.round(mins / 60)}</div></div>
-      <div className="rs-card"><b className="rs-t">Toneladas</b><div className="rs-n" style={{ color: "#a78bfa" }}>{Math.round((vol * k) / 1000)}</div><small>{unit}</small></div></div>
+      <div className="rs-card"><b className="rs-t">Sesiones</b><div className="rs-n" style={{ color: "#e8a33d" }}>{hist.length}</div></div>
+      <div className="rs-card"><b className="rs-t">Horas</b><div className="rs-n" style={{ color: "#dec28f" }}>{Math.round(mins / 60)}</div></div>
+      <div className="rs-card"><b className="rs-t">Toneladas</b><div className="rs-n" style={{ color: "#f5efe5" }}>{Math.round((vol * k) / 1000)}</div><small>{unit}</small></div></div>
     <div className="rs-card rs-unit"><b className="rs-t">Unidad</b><div className="seg2"><button className={!lb ? "on" : ""} onClick={() => setLb(false)}>Kg</button><button className={lb ? "on" : ""} onClick={() => setLb(true)}>Lb</button></div></div>
     <AchievementsCard onOpen={() => setAch(true)} total={at.total} max={at.max} />
     <h3 className="big" style={{ fontSize: 19, margin: "16px 0 10px" }}>Recuento anual</h3>
@@ -172,10 +172,10 @@ export async function shareCard(sess: Sess, coach: string, prs: string[]) {
   const c = document.createElement("canvas"); c.width = 1080; c.height = 1350; const g = c.getContext("2d")!;
   const img = new Image(); img.crossOrigin = "anonymous"; img.src = PHOTOS.gym2;
   await new Promise(r => { img.onload = r; img.onerror = r; });
-  g.fillStyle = "#161d2b"; g.fillRect(0, 0, 1080, 1350);
+  g.fillStyle = "#0a0a0a"; g.fillRect(0, 0, 1080, 1350);
   if (img.width) { const sc = Math.max(1080 / img.width, 1350 / img.height); g.drawImage(img, (1080 - img.width * sc) / 2, (1350 - img.height * sc) / 2, img.width * sc, img.height * sc); }
   const gr = g.createLinearGradient(0, 500, 0, 1350); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.88)"); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
-  g.fillStyle = "#e8a33d"; g.fillRect(70, 90, 70, 70); g.fillStyle = "#161d2b"; g.font = "800 48px sans-serif"; g.fillText("A", 91, 142);
+  g.fillStyle = "#e8a33d"; g.fillRect(70, 90, 70, 70); g.fillStyle = "#171208"; g.font = "800 48px sans-serif"; g.fillText("M", 86, 142);
   g.fillStyle = "#fff"; g.font = "800 44px sans-serif"; g.fillText("Moon Wellness Club", 160, 140);
   g.font = "800 96px sans-serif"; g.fillText(sess.name, 70, 900);
   g.fillStyle = "#e8a33d"; g.font = "700 40px sans-serif"; g.fillText(new Date(sess.date).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }), 70, 960);
