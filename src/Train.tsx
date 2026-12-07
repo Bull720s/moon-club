@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { Home, Users, Plus as PlusI, Search as SearchI, CalendarDays, PieChart, Timer, StickyNote, Download, Upload, MessageCircle, User, ChevronLeft, ChevronRight, Play, Check, Minus, Plus, Share2, Flame, Film, BookOpen, Ruler, Bell, Dumbbell, Utensils, History, PlayCircle, Moon } from "lucide-react";
+import { Home, Users, Plus as PlusI, Search as SearchI, CalendarDays, PieChart, Timer, StickyNote, Download, Upload, MessageCircle, User, ChevronLeft, ChevronRight, Play, Check, Minus, Plus, Share2, Flame, Film, BookOpen, Ruler, Bell, Dumbbell, Utensils, History, PlayCircle, Moon, ArrowRight } from "lucide-react";
 import { useStore, useAuthReady, set, useEx, MUSCLES, BODY, EQUIP, uid, me, lastRow, logoutAsync, syncWorkoutDraft, syncWorkoutSession, syncFoodLog, type Ex, type RxEx, type SetRow, type Sess, IMG, type Recipe, type Prefs, type FoodDay } from "./store";
 import { Community, Chat } from "./Social";
 import ExLibrary from "./Library";
@@ -15,6 +15,7 @@ import { useT, usePrefs } from "./i18n";
 import { ExPlayer, Feed, Resources, Metrics, Progress, shareCard } from "./Stats";
 import logoFases from "../img/logo-fases.png";
 import logoFull from "../img/logo-full.png";
+import gymReal from "../img/gym-1.jpg";
 import { getLunaPhase } from "./services/moonSchema";
 const MUS_ES: Record<string, string> = { chest: "Pecho", shoulders: "Hombros", biceps: "Bíceps", triceps: "Tríceps", lats: "Dorsales", traps: "Trapecio", lowback: "Lumbar", abs: "Abdomen", quads: "Cuádriceps", hams: "Isquiotibiales", glutes: "Glúteos", calves: "Pantorrillas" };
 import { PV, fmt, num, mondayOf, volume, dayKey } from "./util";
@@ -248,30 +249,85 @@ export default function Train() {
   } else if (tab === "hoy") {
     const nd = routine.days[nextDay];
     body = <div>
-      <div className="moon-app-bar"><img src={logoFases} alt="Moon Wellness Club" /><span>Music · Gym · Design</span></div>
-      <div className="row" style={{ gap: 6 }}><div style={{ minWidth: 0 }}><div className="muted" style={{ fontSize: 13 }}>{t("Hola,")}</div><h1 className="big" style={{ fontSize: 28 }}>{user.name.split(" ")[0]}</h1></div><div className="sp" /><button className="streak" onClick={() => { setTab("tu"); setScr(null); }} aria-label="perfil"><User size={16} /></button><button className="streak" onClick={() => setScr({ t: "ann" })} aria-label="anuncios"><Bell size={16} />{s.ann.length}</button><div className="streak"><Flame size={16} color="#e8a33d" />{weekSess.length}/{routine.days.length}</div></div>
+      <div className="mn-topbar">
+        <div className="mn-topbar-brand"><img src={logoFases} alt="Moon Wellness Club" /></div>
+        <div className="mn-topbar-acts">
+          <button className="mn-iconbtn" onClick={() => { setTab("tu"); setScr(null); }} aria-label="perfil"><User size={15} /></button>
+          <button className="mn-iconbtn" onClick={() => setScr({ t: "ann" })} aria-label="anuncios"><Bell size={15} />{s.ann.length}</button>
+          <div className="mn-iconbtn gold"><Flame size={14} />{weekSess.length}/{routine.days.length}</div>
+        </div>
+      </div>
+
+      <div className="mn-cover">
+        <img className="mn-cover-img" src={gymReal} alt="" aria-hidden="true" />
+        <div className="mn-cover-grad" aria-hidden="true" />
+        <div className="mn-cover-top">
+          <span className="mn-mono mn-tag-mono">San Telmo · Ags</span>
+          <span className="mn-live-dot mn-mono">{draft ? `En curso · ${fmt(elapsed)}` : `Día 0${nextDay + 1} / 0${routine.days.length}`}</span>
+        </div>
+        <div className="mn-cover-bot">
+          <h1 className="mn-serif">
+            Hola, <em>{user.name.split(" ")[0]}</em>
+          </h1>
+          <div className="mn-cover-sub">
+            {draft ? `${dayOf(draft.dayIdx).name} · sesión activa` : `${nd.name} — ${nd.title || "Tu rutina de hoy"} · ${nd.exercises.length} ejercicios`}
+          </div>
+          <button className="mn-cta-gold mn-mono" onClick={() => setScr({ t: "day", i: draft ? draft.dayIdx : nextDay })}>
+            <span>{draft ? "Continuar entreno" : "Empezar entreno"}</span>
+            <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
+
+      <div className="mn-week">
+        {DOW.map((d, i) => {
+          const dt = new Date(mon); dt.setDate(dt.getDate() + i);
+          const did = weekSess.some(h => new Date(h.date).toDateString() === dt.toDateString());
+          const today = dt.toDateString() === new Date().toDateString();
+          return <div key={d} className={"mn-wday" + (did ? " done" : "") + (today ? " today" : "")}><small className="mn-mono">{d[0]}</small><b>{did ? "✓" : dt.getDate()}</b></div>;
+        })}
+      </div>
+
       <Resumen s={s} userId={user.id} exs={exs} goal={routine.days.length} onAch={() => document.getElementById("moon-prog")?.scrollIntoView({ behavior: "smooth" })} />
-      <section className="rsm" style={{ margin: "0 0 12px" }}><div className="rs-card"><div className="row"><b className="rs-t sp">Entrenos anteriores</b>{hist.length > 0 && <button className="rs-ed" onClick={() => setScr({ t: "hist" })}>Ver todos ({hist.length})</button>}</div>
-        {hist.length === 0 && <small>Aún no hay entrenos guardados.</small>}
-        {hist.slice(0, 4).map(h => <button key={h.id} className="prow" onClick={() => setScr({ t: "hist" })}><span className="pn"><b>{h.name}</b><small>{new Date(h.date).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })}</small></span><span className="pv">{Object.values(h.sets).flat().filter(r => r.done).length} series<small>{Math.round(volume(h)).toLocaleString()} kg · {h.minutes} min</small></span></button>)}</div></section>
-      <div className="days">{DOW.map((d, i) => { const dt = new Date(mon); dt.setDate(dt.getDate() + i); const did = weekSess.some(h => new Date(h.date).toDateString() === dt.toDateString()); const today = dt.toDateString() === new Date().toDateString(); return <div key={d} className={"day" + (did ? " done" : "") + (today ? " today" : "")}>{d}<span>{did ? "✓" : dt.getDate()}</span></div>; })}</div>
-      {!localStorage.getItem("tour-" + user.id) && <div className="card" style={{ borderRadius: 26, marginBottom: 14, borderColor: "rgba(222,194,143,.35)" }}><b style={{ fontSize: 17 }}>Cómo usar tu app</b>
-        <ol style={{ margin: "8px 0 10px 18px", lineHeight: 1.7, fontSize: 14 }}><li>Toca <b>Empezar</b> para abrir el entrenamiento de hoy.</li><li>En cada serie anota el <b>peso</b> y las <b>reps</b>. A la izquierda ves lo de la vez pasada.</li><li>Toca la palomita para terminar la serie y al final <b>Terminar entrenamiento</b>.</li><li>Para tus comidas abre <b>Plan alimenticio</b> y toca <b>Comí esto</b> o agrega lo que comiste.</li></ol>
-        <div className="row"><button className="btn sm" onClick={() => { localStorage.setItem("tour-" + user.id, "1"); tick(x => x + 1); }}>Entendido</button><Link to="/empezar" className="btn sm ghost">Guía completa</Link></div></div>}
-      {draft ? <button className="hero big-btn" style={{ background: "var(--lime)" }} onClick={() => setScr({ t: "day", i: draft.dayIdx })}><div className="muted">Entrenamiento en curso</div><h2 className="big">{dayOf(draft.dayIdx).name}</h2><div style={{ fontSize: 34, fontWeight: 800 }}>{fmt(elapsed)}</div><div className="btn dark" style={{ marginTop: 10 }}>Continuar</div></button>
-        : <button className="hero big-btn" style={{ background: PV[nextDay % 6] }} onClick={() => setScr({ t: "day", i: nextDay })}><div className="muted">{t("Hoy te toca")}</div><span className="mono" style={{ display: "block", marginTop: 8 }}>Día {nextDay + 1} · {nd.name}</span><h2 className="big" style={{ marginTop: 4 }}>{nd.title || nd.name}</h2><div className="muted">{nd.exercises.length} ejercicios</div><div className="btn" style={{ marginTop: 12 }}><Play size={18} />{t("Empezar")}</div></button>}
-      <h3 className="big" style={{ fontSize: 20, margin: "22px 0 10px" }}>{pref.lang === "en" ? "Your " + routine.days.length + "-day routine" : "Tu rutina de " + routine.days.length + " días"}</h3>
-      <div className="masonry">{routine.days.map((d, i) => { const l = lastDone(i); return <button key={i} className="tile" style={{ background: PV[i % 6], minHeight: 120 + (i % 3) * 28 }} onClick={() => setScr({ t: "day", i })}><span className="mono">Día {i + 1}</span><b style={{ fontSize: 18 }}>{d.name}</b><span className="muted" style={{ fontSize: 12 }}>{d.title} · {d.exercises.length} ejercicios</span><span className="muted" style={{ fontSize: 12 }}>{l ? "Última: " + new Date(l.date).toLocaleDateString("es-MX", { day: "numeric", month: "short" }) : "Sin hacer"}</span></button>; })}
-        <button className="tile" style={{ background: "var(--card)", minHeight: 130 }} onClick={() => setScr({ t: "nutri" })}><Utensils size={30} /><b style={{ fontSize: 18 }}>{t("Plan alimenticio")}</b><span className="muted" style={{ fontSize: 12 }}>{Math.round(tot.kcal)} / {diet.kcal.toLocaleString()} kcal hoy · registrar comidas</span></button>
-        <button className="tile" style={{ background: "var(--card)", minHeight: 120 }} onClick={() => setScr({ t: "res" })}><BookOpen size={30} /><b style={{ fontSize: 18 }}>{t("Biblioteca")}</b><span className="muted" style={{ fontSize: 12 }}>{s.resources.length} recursos</span></button>
-        <button className="tile" style={{ background: "var(--card)", minHeight: 120 }} onClick={() => setScr({ t: "metrics" })}><Ruler size={30} /><b style={{ fontSize: 18 }}>{t("Métricas corporales")}</b><span className="muted" style={{ fontSize: 12 }}>Peso y medidas</span></button>
-        <button className="tile" style={{ background: "var(--card)", minHeight: 120 }} onClick={() => { setTab("comunidad"); setScr(null); }}><Users size={30} /><b style={{ fontSize: 18 }}>{t("Comunidad")}</b><span className="muted" style={{ fontSize: 12 }}>{s.posts.length} publicaciones</span></button>
-        <button className="tile" style={{ background: "var(--card)", minHeight: 120 }} onClick={() => { setTab("chat"); setScr(null); }}><MessageCircle size={30} /><b style={{ fontSize: 18 }}>Chat</b><span className="muted" style={{ fontSize: 12 }}>Con {s.brand.coach}</span></button>
-        <button className="tile" style={{ background: "var(--card)", minHeight: 120 }} onClick={() => setFeed(nextDay)}><Film size={30} /><b style={{ fontSize: 18 }}>Rutina en video</b><span className="muted" style={{ fontSize: 12 }}>Ejercicios del día</span></button>
-        <button className="tile" style={{ background: "var(--card)", minHeight: 120 }} onClick={() => setScr({ t: "lib", mode: "browse" })}><SearchI size={30} /><b style={{ fontSize: 18 }}>Ejercicios</b><span className="muted" style={{ fontSize: 12 }}>{exs.length} con buscador y filtros</span></button>
-        <button className="tile" style={{ background: "var(--card)", minHeight: 120 }} onClick={() => setScr({ t: "stats" })}><PieChart size={30} /><b style={{ fontSize: 18 }}>Estadísticas</b><span className="muted" style={{ fontSize: 12 }}>Mapa corporal e informe</span></button>
-        <button className="tile" style={{ background: "var(--card)", minHeight: 120 }} onClick={() => setScr({ t: "cal" })}><CalendarDays size={30} /><b style={{ fontSize: 18 }}>Calendario</b><span className="muted" style={{ fontSize: 12 }}>Días entrenados</span></button>
-        <button className="tile" style={{ background: "var(--card)", minHeight: 120 }} onClick={() => (draft ? setScr({ t: "day", i: draft.dayIdx }) : startFree())}><PlusI size={30} /><b style={{ fontSize: 18 }}>Entreno libre</b><span className="muted" style={{ fontSize: 12 }}>Elige tus ejercicios</span></button></div>
+
+      {!localStorage.getItem("tour-" + user.id) && <div className="card" style={{ borderRadius: 12, marginBottom: 14, borderColor: "rgba(232,163,61,.32)", background: "#0c0c0b" }}><b style={{ fontSize: 15 }}>Cómo usar tu app Moon</b>
+        <ol style={{ margin: "8px 0 10px 18px", lineHeight: 1.65, fontSize: 13, color: "rgba(242,237,228,.75)" }}><li>Toca <b>Empezar entreno</b> en la portada para abrir tu día.</li><li>Anota <b>peso</b> y <b>reps</b> por serie; a la izquierda ves tu sesión anterior.</li><li>En <b>Fase lunar</b> haces tu check-in con el código de recepción (+10 pts).</li></ol>
+        <div className="row"><button className="btn sm" onClick={() => { localStorage.setItem("tour-" + user.id, "1"); tick(x => x + 1); }}>Entendido</button><Link to="/empezar" className="btn sm ghost">Guía</Link></div></div>}
+
+      <div className="mn-sec-hd">
+        <h3 className="mn-mono">02 / Programa · {routine.days.length} días</h3>
+        {hist.length > 0 && <button className="mn-mono" onClick={() => setScr({ t: "hist" })}>Historial ({hist.length}) ›</button>}
+      </div>
+      <div className="mn-index">
+        {routine.days.map((d, i) => {
+          const l = lastDone(i);
+          return (
+            <button key={i} className={"mn-idx-row" + (i === nextDay ? " next" : "")} onClick={() => setScr({ t: "day", i })}>
+              <span className="mn-idx-num mn-mono">0{i + 1}</span>
+              <span className="mn-idx-main"><b>{d.name}</b><small>{d.title} · {d.exercises.length} ej.</small></span>
+              <span className="mn-idx-right mn-mono">{l ? new Date(l.date).toLocaleDateString("es-MX", { day: "numeric", month: "short" }) : "Hoy →"}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mn-sec-hd">
+        <h3 className="mn-mono">03 / Club &amp; herramientas</h3>
+        <span className="mn-mono">Moon</span>
+      </div>
+      <div className="mn-utils">
+        <button className="mn-util" onClick={() => setScr({ t: "nutri" })}><div className="mn-util-top"><Utensils size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>KCAL</span></div><div><b>{t("Plan alimenticio")}</b><small>{Math.round(tot.kcal)} / {diet.kcal.toLocaleString()} kcal hoy</small></div></button>
+        <button className="mn-util" onClick={() => setScr({ t: "metrics" })}><div className="mn-util-top"><Ruler size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>BODY</span></div><div><b>{t("Métricas corporales")}</b><small>Peso y medidas</small></div></button>
+        <button className="mn-util" onClick={() => setScr({ t: "stats" })}><div className="mn-util-top"><PieChart size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>DATA</span></div><div><b>Estadísticas</b><small>Mapa muscular</small></div></button>
+        <button className="mn-util" onClick={() => setScr({ t: "cal" })}><div className="mn-util-top"><CalendarDays size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>CAL</span></div><div><b>Calendario</b><small>Días entrenados</small></div></button>
+        <button className="mn-util" onClick={() => setScr({ t: "res" })}><div className="mn-util-top"><BookOpen size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>DOCS</span></div><div><b>{t("Biblioteca")}</b><small>{s.resources.length} recursos</small></div></button>
+        <button className="mn-util" onClick={() => setFeed(nextDay)}><div className="mn-util-top"><Film size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>REEL</span></div><div><b>Rutina en video</b><small>Ejercicios de hoy</small></div></button>
+        <button className="mn-util" onClick={() => setScr({ t: "lib", mode: "browse" })}><div className="mn-util-top"><SearchI size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>{exs.length}</span></div><div><b>Ejercicios</b><small>Buscador y filtros</small></div></button>
+        <button className="mn-util" onClick={() => (draft ? setScr({ t: "day", i: draft.dayIdx }) : startFree())}><div className="mn-util-top"><PlusI size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>FREE</span></div><div><b>Entreno libre</b><small>Arma tu sesión</small></div></button>
+        <button className="mn-util" onClick={() => { setTab("comunidad"); setScr(null); }}><div className="mn-util-top"><Users size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>{s.posts.length}</span></div><div><b>{t("Comunidad")}</b><small>Muro privado</small></div></button>
+        <button className="mn-util" onClick={() => { setTab("chat"); setScr(null); }}><div className="mn-util-top"><MessageCircle size={18} /><span className="mn-mono" style={{ fontSize: 10 }}>CHAT</span></div><div><b>Chat Moon</b><small>Con {s.brand.coach}</small></div></button>
+      </div>
+
       <div id="moon-prog" style={{ marginTop: 26 }}><Progress s={s} userId={user.id} exs={exs} goal={routine.days.length} /></div>
     </div>;
   } else if (tab === "entreno") body = renderDay(sel, false);

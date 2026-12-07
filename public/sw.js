@@ -2,7 +2,7 @@
  * Caché "moon-v4": se subió la versión tras unificar la paleta oficial de Moon
  * (negro, crema, champagne y dorado) y la capa Firebase/SEO, para que los
  * navegadores descarten cualquier caché anterior (moon-v3). */
-const C = "moon-v5";
+const C = "moon-v6";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
