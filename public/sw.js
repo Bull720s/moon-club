@@ -1,9 +1,8 @@
 /* Service worker de Moon Club (app Vite). Cachea el shell y los assets; las rutas SPA caen a /index.html.
- * Caché "moon-v3": se subió la versión junto con la corrección del rewrite SPA
- * en vercel.json (se quitó "cleanUrls": true, que impedía que el destino
- * /index.html coincidiera y hacía que /app y /login dieran 404), para que los
- * navegadores descarten cualquier caché anterior. */
-const C = "moon-v3";
+ * Caché "moon-v4": se subió la versión tras unificar la paleta oficial de Moon
+ * (negro, crema, champagne y dorado) y la capa Firebase/SEO, para que los
+ * navegadores descarten cualquier caché anterior (moon-v3). */
+const C = "moon-v4";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
