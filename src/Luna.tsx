@@ -5,8 +5,9 @@ import { Moon } from "lucide-react";
  *  original (preguntas rápidas + respuesta con pausa). Su identidad es solo una
  *  luna creciente dorada sencilla, sin personaje. */
 const QA: [string, string][] = [
-  ["¿Cuánto cuesta la membresía?", "Mensual $850 al mes, Anual Estándar $9,500 al año y Anual Plus $10,000 al año. Los precios se confirman en recepción."],
-  ["¿Dónde está Moon?", "En San Telmo Town Center, Prol. Gral. Ignacio Zaragoza 4200, Trojes de Alonso, Aguascalientes, CP 20115."],
+  ["¿Cuál es el horario de Moon?", "Lunes a viernes de 5:00 a.m. a 11:00 p.m., sábados de 8:00 a.m. a 5:00 p.m. y domingos de 9:00 a.m. a 2:00 p.m."],
+  ["¿Cuánto cuesta la membresía?", "Mensual $850 al mes, Anual Estándar $9,500 al año y Anual Plus $10,000 al año. Inscripción $500. Los precios se confirman en recepción."],
+  ["¿Dónde está Moon?", "En Plaza San Telmo (San Telmo Town Center), Prol. Gral. Ignacio Zaragoza 4200, Trojes de Alonso, Aguascalientes, CP 20115."],
   ["¿Cómo gano puntos?", "Ganas 10 puntos por cada visita. Con tus puntos subes de fase lunar y canjeas premios en recepción."],
   ["¿Qué son las fases de Luna?", "Tu constancia se mide en fases: Luna nueva, Creciente, Cuarto, Gibosa y Luna llena. Cada fase se alcanza con más visitas."],
   ["¿Cómo contacto con Moon?", "Por Instagram @moonwellnessclub.ags o al correo designmediamwc@gmail.com."],

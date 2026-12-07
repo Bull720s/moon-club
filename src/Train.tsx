@@ -266,7 +266,7 @@ export default function Train() {
           <span className="mn-live-dot mn-mono">{draft ? `En curso · ${fmt(elapsed)}` : `Día 0${nextDay + 1} / 0${routine.days.length}`}</span>
         </div>
         <div className="mn-cover-bot">
-          <h1 className="mn-serif">
+          <h1 className="mn-disp">
             Hola, <em>{user.name.split(" ")[0]}</em>
           </h1>
           <div className="mn-cover-sub">

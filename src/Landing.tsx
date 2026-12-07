@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, Calendar, Bell, FileText, Dumbbell, Camera, ClipboardList, BarChart3, MessageCircle, Share2, Check, ArrowRight, ArrowUpRight, Moon, X } from "lucide-react";
+import { Menu, Calendar, Bell, FileText, Dumbbell, Camera, ClipboardList, BarChart3, MessageCircle, Share2, Check, ArrowRight, ArrowUpRight, Moon, X, Star, MapPin, Clock } from "lucide-react";
 import { mondayOf } from "./util";
 import Luna from "./Luna";
 import { Footer } from "./Guide";
@@ -46,8 +46,35 @@ const PLANS = [
   },
 ];
 
+const MAPS_URL = "https://maps.app.goo.gl/43zRnn5AQNuavpQa7";
+
+const HOURS = [
+  ["Lunes a Viernes", "5:00 a.m. – 11:00 p.m."],
+  ["Sábado", "8:00 a.m. – 5:00 p.m."],
+  ["Domingo", "9:00 a.m. – 2:00 p.m."],
+] as const;
+
+const REVIEWS = [
+  {
+    who: "Marian S.",
+    meta: "Google Maps · 5★",
+    text: "Las instalaciones son de muchísima calidad, están limpias y bien cuidadas, y el equipo es muy completo. Lo que realmente hace la diferencia es el staff.",
+  },
+  {
+    who: "Rafael C.",
+    meta: "Google Maps · 5★",
+    text: "No es solamente que todo esté nuevo, es que además todo está bien pensado, no es el típico lugar sombrío, es una experiencia diferente entrenar ahí.",
+  },
+  {
+    who: "Areli S.",
+    meta: "Google Maps · 5★",
+    text: "Muy buen gym, el ambiente está súper bien y el lugar tiene todo lo necesario para entrenar a gusto. El personal es amable y las instalaciones están muy bien.",
+  },
+] as const;
+
 const FAQ = [
-  ["¿Dónde está Moon?", "En San Telmo Town Center, Prol. Gral. Ignacio Zaragoza 4200, Trojes de Alonso, Aguascalientes, CP 20115."],
+  ["¿Dónde está Moon?", "En Plaza San Telmo (San Telmo Town Center), Prol. Gral. Ignacio Zaragoza 4200, Trojes de Alonso, 20115 Aguascalientes, Ags."],
+  ["¿Cuáles son los horarios?", "Lunes a viernes de 5:00 a.m. a 11:00 p.m., sábados de 8:00 a.m. a 5:00 p.m. y domingos de 9:00 a.m. a 2:00 p.m. (verificados en Google Maps)."],
   ["¿Cuánto cuesta la membresía?", "Mensual $850 al mes, Anual Estándar $9,500 al año y Anual Plus $10,000 al año. Precio de inscripción $500. No contamos con daypass. Las membresías reales se confirman en recepción."],
   ["¿Cómo empiezo?", "Crea tu cuenta en /login y empieza con tu rutina de 5 días, o entra con la cuenta demo de Mariana G. para recorrer la app."],
   ["¿La app funciona sin internet?", "Sí, se agrega a tu pantalla de inicio en iPhone o Android y funciona sin conexión."],
@@ -55,7 +82,7 @@ const FAQ = [
   ["¿Cómo contacto con Moon?", "Por Instagram @moonwellnessclub.ags o al correo designmediamwc@gmail.com."],
 ];
 
-const TICKER = ["MUSIC · GYM · DESIGN", "SAN TELMO TOWN CENTER · AGS", "THE FIT MATTERS", "FASES DE LUNA · +10 PTS POR VISITA", "RUTINA 5 DÍAS + APP OFFLINE"];
+const TICKER = ["GIMNASIO BOUTIQUE", "ENFOQUE EN EL DISEÑO Y EXCLUSIVIDAD", "SAN TELMO TOWN CENTER · AGS", "4.6 ★ GOOGLE MAPS", "LUN–VIE 5AM–11PM", "FASES DE LUNA · +10 PTS POR VISITA"];
 
 export function PhoneHome() {
   const mon = mondayOf(new Date());
@@ -93,6 +120,7 @@ export default function Landing() {
             <a href="#funciones" className="mn-mono">La app</a>
             <a href="#luna" className="mn-mono">Luna</a>
             <a href="#precios" className="mn-mono">Membresías</a>
+            <a href="#ubicacion" className="mn-mono">Horarios</a>
             <a href="#faq" className="mn-mono">FAQ</a>
           </nav>
           <div className="sp" />
@@ -119,26 +147,27 @@ export default function Landing() {
         <div className="ln-hero-veil" aria-hidden="true" />
         <div className="ln-hero-in">
           <div>
-            <span className="ln-eyebrow mn-mono">Music, Gym &amp; Design · Aguascalientes</span>
+            <span className="ln-eyebrow mn-mono">Gimnasio Boutique · San Telmo Town Center · Ags</span>
             <h1 className="ln-h1">
               No es solo entrenar.
-              <em className="mn-serif">Es pertenecer a algo diferente.</em>
+              <em className="mn-disp">Es pertenecer a algo diferente.</em>
             </h1>
             <p className="ln-sub">
-              Moon Wellness Club en San Telmo Town Center. Arquitectura, música y tu app propia con rutina de 5 días, nutrición, progreso y fases de Luna.
+              Enfoque en el diseño y exclusividad en Plaza San Telmo, Aguascalientes. Tu espacio de entrenamiento y tu app propia con rutina de 5 días, nutrición, progreso y fases de Luna.
             </p>
             <div className="ln-acts">
               <Link to="/login" className="ln-btn">Crear mi cuenta <ArrowRight size={15} /></Link>
               <Link to="/app" className="ln-btn ghost">Abrir app demo <ArrowUpRight size={15} /></Link>
-              <Link to="/form" className="ln-btn ghost">Quiero entrenar en Moon</Link>
+              <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="ln-btn ghost"><MapPin size={15} /> Cómo llegar</a>
             </div>
           </div>
           <div className="ln-meta-box">
             <img src={logoFases} alt="Fases de Moon" style={{ height: 16, width: "auto", display: "block" }} />
-            <div className="ln-meta-row"><span className="mn-mono">Ubicación</span><b>San Telmo Town Center, Ags.</b></div>
+            <div className="ln-meta-row"><span className="mn-mono">Google Maps</span><a href={MAPS_URL} target="_blank" rel="noopener noreferrer" style={{ color: "#e8a33d", fontWeight: 700 }}>4.6 ★ (24 reseñas) ↗</a></div>
+            <div className="ln-meta-row"><span className="mn-mono">Lun – Vie</span><b>5:00 a.m. – 11:00 p.m.</b></div>
+            <div className="ln-meta-row"><span className="mn-mono">Sáb / Dom</span><b>8–5 p.m. · 9–2 p.m.</b></div>
             <div className="ln-meta-row"><span className="mn-mono">Membresía</span><b>Desde $850 MXN / mes*</b></div>
-            <div className="ln-meta-row"><span className="mn-mono">Acceso</span><b>Solo socios · sin daypass</b></div>
-            <div className="ln-meta-row"><span className="mn-mono">Contacto</span><b>@moonwellnessclub.ags</b></div>
+            <div className="ln-meta-row"><span className="mn-mono">Instagram</span><b>@moonwellnessclub.ags</b></div>
           </div>
         </div>
       </section>
@@ -153,7 +182,7 @@ export default function Landing() {
         <div className="ln-sec-grid">
           <div>
             <span className="ln-eyebrow mn-mono">01 / El club &amp; la app</span>
-            <h2 className="ln-h2">Aquí cada detalle importa. <em className="mn-serif">The Fit Matters.</em></h2>
+            <h2 className="ln-h2">Aquí cada detalle importa. <em className="mn-disp">The Fit Matters.</em></h2>
             <p className="ln-p">
               Diseñado para entrenar a tu ritmo sin fricción: llegas al club, registras tu visita, anotas tus cargas viendo la sesión pasada y ves tu evolución real semana a semana.
             </p>
@@ -170,7 +199,7 @@ export default function Landing() {
 
       <section className="ln-sec" id="funciones">
         <span className="ln-eyebrow mn-mono">02 / Herramientas diarias</span>
-        <h2 className="ln-h2">Todo tu entrenamiento en <em className="mn-serif">un solo lugar.</em></h2>
+        <h2 className="ln-h2">Todo tu entrenamiento en <em className="mn-disp">un solo lugar.</em></h2>
         <div className="ln-bento">
           {FEATS.map(([num, Icon, title, desc]) => (
             <div className="ln-bento-item" key={title}>
@@ -193,7 +222,7 @@ export default function Landing() {
               <Moon size={14} color="#e8a33d" fill="#e8a33d" />
               <span>03 / Programa de lealtad · Fases de Luna</span>
             </div>
-            <h2 className="ln-h2" style={{ marginTop: 0 }}>Tu constancia sube de <em className="mn-serif">fase lunar.</em></h2>
+            <h2 className="ln-h2" style={{ marginTop: 0 }}>Tu constancia sube de <em className="mn-disp">fase lunar.</em></h2>
             <p className="ln-p">
               Registra tu visita en recepción y suma <b>10 puntos por visita</b>. Con tu constancia recorres las 5 fases de Luna y desbloqueas premios en recepción (eventos Moon 250 pts, aliados 300 pts, merch Moon 800 pts).
             </p>
@@ -211,7 +240,7 @@ export default function Landing() {
 
       <section className="ln-sec" id="precios">
         <span className="ln-eyebrow mn-mono">04 / Membresías</span>
-        <h2 className="ln-h2">Sin vueltas. <em className="mn-serif">Elige tu ciclo.</em></h2>
+        <h2 className="ln-h2">Sin vueltas. <em className="mn-disp">Elige tu ciclo.</em></h2>
         <p className="ln-p">Precio de inscripción $500 MXN. No contamos con daypass. Precios y beneficios sujetos a confirmación en recepción.</p>
         <div className="ln-plans">
           {PLANS.map(pl => (
@@ -235,12 +264,56 @@ export default function Landing() {
         </div>
       </section>
 
+      <section className="ln-sec" id="ubicacion">
+        <div className="ln-sec-grid">
+          <div>
+            <span className="ln-eyebrow mn-mono">05 / Reseñas, ubicación &amp; horarios</span>
+            <h2 className="ln-h2">Plaza San Telmo. <em className="mn-disp">4.6 ★ en Google Maps.</em></h2>
+            <p className="ln-p">
+              Prol. Gral. Ignacio Zaragoza 4200, Trojes de Alonso, 20115 Aguascalientes, Ags. · Plus Code WMMW+C5 Aguascalientes.
+            </p>
+            <div className="ln-acts" style={{ marginTop: 22 }}>
+              <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="ln-btn">Abrir en Google Maps <ArrowUpRight size={15} /></a>
+              <a href="https://www.instagram.com/moonwellnessclub.ags/" target="_blank" rel="noopener noreferrer" className="ln-btn ghost">Instagram @moonwellnessclub.ags</a>
+            </div>
+          </div>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
+              <span className="ln-rating-pill mn-mono"><Star size={13} fill="#e8a33d" color="#e8a33d" /> 4.6 ★ · 24 reseñas verificadas</span>
+              <span className="mn-mono" style={{ fontSize: 11, color: "rgba(242,237,228,.55)", display: "inline-flex", alignItems: "center", gap: 6 }}><Clock size={13} color="#dec28f" /> Horarios oficiales</span>
+            </div>
+            <div className="ln-hours">
+              {HOURS.map(([days, time]) => (
+                <div className="ln-hours-row" key={days}>
+                  <span>{days}</span>
+                  <b>{time}</b>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="ln-rev-grid">
+          {REVIEWS.map(r => (
+            <article className="ln-rev-card" key={r.who}>
+              <div style={{ display: "flex", gap: 3 }}>
+                {[0, 1, 2, 3, 4].map(i => <Star key={i} size={14} fill="#e8a33d" color="#e8a33d" />)}
+              </div>
+              <p>“{r.text}”</p>
+              <div className="ln-rev-meta">
+                <b style={{ color: "#f5efe5" }}>{r.who}</b>
+                <span className="mn-mono" style={{ fontSize: 10 }}>{r.meta}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section className="ln-sec" id="faq" style={{ borderBottom: 0 }}>
         <div className="ln-sec-grid">
           <div>
-            <span className="ln-eyebrow mn-mono">05 / Preguntas frecuentes</span>
-            <h2 className="ln-h2">Resolvemos tus <em className="mn-serif">dudas.</em></h2>
-            <p className="ln-p">San Telmo Town Center, Prol. Gral. Ignacio Zaragoza 4200, Trojes de Alonso, Aguascalientes, CP 20115.</p>
+            <span className="ln-eyebrow mn-mono">06 / Preguntas frecuentes</span>
+            <h2 className="ln-h2">Resolvemos tus <em className="mn-disp">dudas.</em></h2>
+            <p className="ln-p">Plaza San Telmo (San Telmo Town Center), Prol. Gral. Ignacio Zaragoza 4200, Trojes de Alonso, Aguascalientes, CP 20115.</p>
             <div className="ln-acts" style={{ marginTop: 22 }}>
               <Link to="/form" className="ln-btn">Quiero entrenar en Moon <ArrowRight size={14} /></Link>
               <Link to="/login" className="ln-btn ghost">Abrir app</Link>

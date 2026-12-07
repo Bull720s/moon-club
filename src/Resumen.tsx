@@ -87,7 +87,7 @@ export default function Resumen({ s, userId, exs: _exs, goal: _goal, onAch }: { 
             <Moon size={12} color="#e8a33d" fill="#e8a33d" />
             <span>Fase lunar · 0{luna.index + 1}/05</span>
           </div>
-          <div className="mn-luna-title mn-serif">
+          <div className="mn-luna-title mn-disp">
             <em>{luna.phase.n}</em>
           </div>
           <div className="mn-luna-meta">
